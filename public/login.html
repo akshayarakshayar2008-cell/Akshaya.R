@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIRLSAFE - Admin Login</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="login-page">
+  <div class="login-topbar">
+    <span class="login-brand-pill" data-i18n="appName">GIRLSAFE</span>
+    <button type="button" id="loginLangToggle" class="btn btn-lang" data-i18n="langSwitchBtn">ಕನ್ನಡ</button>
+  </div>
+
+  <main class="login-card">
+    <div class="login-logo-wrap">
+      <div class="logo-badge">GS</div>
+      <div>
+        <h1 data-i18n="loginTitle">Administrator Login</h1>
+        <p data-i18n="loginSubtitle">Sign in to monitor school girls safety, live GPS simulation, and emergency alerts</p>
+      </div>
+    </div>
+
+    <div class="demo-note-banner">
+      <span class="pulse-dot"></span>
+      <span data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</span>
+    </div>
+
+    <div id="loginError" class="error-box hidden" role="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="usernameInput" data-i18n="usernameLabel">Admin Username</label>
+        <input
+          type="text"
+          id="usernameInput"
+          class="form-control"
+          autocomplete="username"
+          required
+          data-i18n-placeholder="usernamePlaceholder"
+          placeholder="Enter admin username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput" data-i18n="passwordLabel">Password</label>
+        <input
+          type="password"
+          id="passwordInput"
+          class="form-control"
+          autocomplete="current-password"
+          required
+          data-i18n-placeholder="passwordPlaceholder"
+          placeholder="Enter password"
+        />
+      </div>
+
+      <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block" data-i18n="loginButton">
+        Login
+      </button>
+    </form>
+
+    <div class="demo-creds-box">
+      <h3 data-i18n="demoCredsTitle">Beginner Quick Start Credentials</h3>
+      <div class="demo-creds-row">
+        <div>
+          <span data-i18n="demoCredsUser">Username:</span> <strong>admin</strong><br />
+          <span data-i18n="demoCredsPass">Password:</span> <strong>Girlsafe@2026</strong>
+        </div>
+        <button type="button" id="fillDemoBtn" class="btn btn-outline btn-sm" data-i18n="fillDemoCreds">
+          Use Default Credentials
+        </button>
+      </div>
+    </div>
+
+    <p class="security-footnote" data-i18n="loginSecurityNote">
+      Protected with salted scrypt password hashing &amp; HttpOnly session authentication
+    </p>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "girlsafe",
+  "version": "1.0.0",
+  "description": "GIRLSAFE - IoT-Based Real-Time GPS Tracking and Safety Monitoring System for School Girls",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/api.test.js"
+  },
+  "keywords": [
+    "girlsafe",
+    "iot",
+    "gps-tracking",
+    "school-safety",
+    "express",
+    "sqlite",
+    "leaflet"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "leaflet": "^1.9.4"
+  }
+}

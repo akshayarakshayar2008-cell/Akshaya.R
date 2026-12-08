@@ -1,0 +1,301 @@
+function cleanString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function validatePhotoData(raw) {
+  if (raw === undefined || raw === null || raw === '') {
+    return { valid: true, value: '' };
+  }
+  if (typeof raw !== 'string') {
+    return { valid: false, error: 'Invalid student photo format.' };
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, value: '' };
+  }
+  if (trimmed.length > 450000) {
+    return { valid: false, error: 'Student photo is too large (max ~330 KB).' };
+  }
+  if (!/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return { valid: false, error: 'Student photo must be a valid PNG, JPEG, or WEBP image.' };
+  }
+  return { valid: true, value: trimmed };
+}
+
+function validateStudentPayload(body) {
+  const errors = [];
+  const studentName = cleanString(body?.student_name);
+  const studentCode = cleanString(body?.student_code).toUpperCase();
+  const className = cleanString(body?.class_name);
+  const parentName = cleanString(body?.parent_name);
+  const phoneNumber = cleanString(body?.phone_number);
+  const deviceId = cleanString(body?.device_id);
+  const genderRaw = cleanString(body?.gender || 'Girl');
+  const institutionRaw = cleanString(body?.institution_level || 'School');
+  const locationDetails = cleanString(body?.location_details);
+  const status = cleanString(body?.status || 'ACTIVE').toUpperCase();
+  const photoCheck = validatePhotoData(body?.photo_data);
+
+  const genderMap = { girl: 'Girl', female: 'Girl', boy: 'Boy', male: 'Boy', other: 'Other' };
+  const gender = genderMap[genderRaw.toLowerCase()];
+  if (!gender) {
+    errors.push('Gender must be Girl, Boy, or Other.');
+  }
+
+  const instMap = { school: 'School', college: 'College' };
+  const institutionLevel = instMap[institutionRaw.toLowerCase()];
+  if (!institutionLevel) {
+    errors.push('Institution level must be School or College.');
+  }
+
+  const institutionName = cleanString(body?.institution_name);
+  const bloodGroup = cleanString(body?.blood_group).toUpperCase();
+  const homeAddress = cleanString(body?.home_address);
+
+  if (institutionName.length > 120) {
+    errors.push('School / College name must be at most 120 characters.');
+  }
+  if (bloodGroup.length > 10) {
+    errors.push('Blood group is too long.');
+  }
+  if (homeAddress.length > 180) {
+    errors.push('Home address must be at most 180 characters.');
+  }
+
+  if (locationDetails.length > 120) {
+    errors.push('Location details must be at most 120 characters.');
+  }
+
+  if (studentName.length < 2 || studentName.length > 100) {
+    errors.push('Student name must be between 2 and 100 characters.');
+  }
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(studentCode)) {
+    errors.push('Student ID must be 2-30 characters (letters, numbers, - or _).');
+  }
+  if (className.length < 1 || className.length > 50) {
+    errors.push('Class must be between 1 and 50 characters.');
+  }
+  if (parentName.length < 2 || parentName.length > 100) {
+    errors.push('Parent name must be between 2 and 100 characters.');
+  }
+  const digitsOnly = phoneNumber.replace(/[\s()-]/g, '');
+  if (!/^\+?[0-9]{10,15}$/.test(digitsOnly)) {
+    errors.push('Parent phone number must contain 10 to 15 digits.');
+  }
+  if (deviceId.length > 40) {
+    errors.push('Device ID must be at most 40 characters.');
+  }
+  if (!['ACTIVE', 'INACTIVE'].includes(status)) {
+    errors.push('Status must be ACTIVE or INACTIVE.');
+  }
+  if (!photoCheck.valid) {
+    errors.push(photoCheck.error);
+  }
+
+  let latitude = null;
+  let longitude = null;
+  const hasLat = body?.latitude !== undefined && body?.latitude !== null && String(body.latitude).trim() !== '';
+  const hasLng = body?.longitude !== undefined && body?.longitude !== null && String(body.longitude).trim() !== '';
+  if (hasLat || hasLng) {
+    if (!hasLat || !hasLng) {
+      errors.push('Both latitude and longitude are required when specifying location.');
+    } else {
+      const coords = validateCoordinates(body.latitude, body.longitude);
+      if (!coords.valid) {
+        errors.push(coords.error);
+      } else {
+        latitude = coords.latitude;
+        longitude = coords.longitude;
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    data: {
+      student_name: studentName,
+      student_code: studentCode,
+      class_name: className,
+      gender,
+      institution_level: institutionLevel,
+      institution_name: institutionName,
+      blood_group: bloodGroup,
+      home_address: homeAddress,
+      parent_name: parentName,
+      phone_number: phoneNumber,
+      device_id: deviceId,
+      photo_data: photoCheck.value,
+      photo_provided: body?.photo_data !== undefined,
+      latitude,
+      longitude,
+      location_details: locationDetails,
+      status
+    }
+  };
+}
+
+function validateActivityPayload(body) {
+  const errors = [];
+  const studentId = parsePositiveInt(body?.student_id);
+  const title = cleanString(body?.title);
+  const category = cleanString(body?.category || 'SPORTS').toUpperCase();
+  const venueName = cleanString(body?.venue_name);
+  const activityDate = cleanString(body?.activity_date);
+  const activityTime = cleanString(body?.activity_time);
+  const achievement = cleanString(body?.achievement);
+  const status = cleanString(body?.status || 'UPCOMING').toUpperCase();
+  const pointsRaw = body?.points === undefined || body?.points === '' ? 15 : Number(body.points);
+
+  if (!studentId) {
+    errors.push('Valid student_id is required.');
+  }
+  if (title.length < 2 || title.length > 120) {
+    errors.push('Activity title must be between 2 and 120 characters.');
+  }
+  if (!['SPORTS', 'CULTURAL', 'STEM_TECH', 'NCC_NSS', 'ARTS_DEBATE', 'FIELD_TRIP'].includes(category)) {
+    errors.push('Invalid activity category.');
+  }
+  if (venueName.length < 2 || venueName.length > 120) {
+    errors.push('Venue / location name must be between 2 and 120 characters.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(activityDate)) {
+    errors.push('Activity date must be in YYYY-MM-DD format.');
+  }
+  if (activityTime.length > 20) {
+    errors.push('Activity time is too long.');
+  }
+  if (!Number.isFinite(pointsRaw) || pointsRaw < 0 || pointsRaw > 1000) {
+    errors.push('Points must be between 0 and 1000.');
+  }
+  if (achievement.length > 80) {
+    errors.push('Achievement must be at most 80 characters.');
+  }
+  if (!['UPCOMING', 'ONGOING', 'COMPLETED'].includes(status)) {
+    errors.push('Activity status must be UPCOMING, ONGOING, or COMPLETED.');
+  }
+
+  let latitude = null;
+  let longitude = null;
+  const hasLat = body?.latitude !== undefined && body?.latitude !== null && String(body.latitude).trim() !== '';
+  const hasLng = body?.longitude !== undefined && body?.longitude !== null && String(body.longitude).trim() !== '';
+  if (hasLat || hasLng) {
+    if (!hasLat || !hasLng) {
+      errors.push('Both latitude and longitude are required when specifying venue coordinates.');
+    } else {
+      const coords = validateCoordinates(body.latitude, body.longitude);
+      if (!coords.valid) {
+        errors.push(coords.error);
+      } else {
+        latitude = coords.latitude;
+        longitude = coords.longitude;
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    data: {
+      student_id: studentId,
+      title,
+      category,
+      venue_name: venueName,
+      latitude,
+      longitude,
+      activity_date: activityDate,
+      activity_time: activityTime,
+      points: Math.round(pointsRaw),
+      achievement,
+      status
+    }
+  };
+}
+
+function validateCoordinates(latitude, longitude) {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return { valid: false, error: 'Latitude must be a valid number between -90 and 90.' };
+  }
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return { valid: false, error: 'Longitude must be a valid number between -180 and 180.' };
+  }
+  return { valid: true, latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)) };
+}
+
+function validateSafeZonePayload(body) {
+  const errors = [];
+  const zoneName = cleanString(body?.zone_name);
+  const coords = validateCoordinates(body?.latitude, body?.longitude);
+  const radius = Number(body?.radius_meters);
+  const isActive = body?.is_active === undefined ? 1 : body.is_active ? 1 : 0;
+
+  if (zoneName.length < 2 || zoneName.length > 100) {
+    errors.push('Safe zone name must be between 2 and 100 characters.');
+  }
+  if (!coords.valid) {
+    errors.push(coords.error);
+  }
+  if (!Number.isFinite(radius) || radius < 50 || radius > 50000) {
+    errors.push('Radius must be between 50 and 50000 meters.');
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    data: {
+      zone_name: zoneName,
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+      radius_meters: Math.round(radius),
+      is_active: isActive
+    }
+  };
+}
+
+function validateLoginPayload(body) {
+  const username = cleanString(body?.username);
+  const password = typeof body?.password === 'string' ? body.password : '';
+  if (!username || username.length > 60 || !password || password.length > 128) {
+    return { valid: false, error: 'Valid username and password are required.' };
+  }
+  return { valid: true, username, password };
+}
+
+function validatePasswordChange(body) {
+  const currentPassword = typeof body?.current_password === 'string' ? body.current_password : '';
+  const newPassword = typeof body?.new_password === 'string' ? body.new_password : '';
+  if (!currentPassword) {
+    return { valid: false, error: 'Current password is required.' };
+  }
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    return { valid: false, error: 'New password must be between 8 and 128 characters.' };
+  }
+  return { valid: true, currentPassword, newPassword };
+}
+
+function parsePositiveInt(raw) {
+  const num = Number(raw);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
+module.exports = {
+  cleanString,
+  validateStudentPayload,
+  validateActivityPayload,
+  validateCoordinates,
+  validateSafeZonePayload,
+  validateLoginPayload,
+  validatePasswordChange,
+  parsePositiveInt
+};

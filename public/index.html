@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIRLSAFE - School Girls Safety Monitoring System</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-badge">GS</div>
+        <div>
+          <h2 data-i18n="appName">GIRLSAFE</h2>
+          <span>School &amp; College Safety</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">&#128202;</span>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="students">
+          <span class="nav-icon">&#127891;</span>
+          <span data-i18n="navStudents">Students</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tracking">
+          <span class="nav-icon">&#128205;</span>
+          <span data-i18n="navTracking">GPS Tracker</span>
+        </button>
+        <button type="button" class="nav-item" data-view="activities">
+          <span class="nav-icon">&#127942;</span>
+          <span data-i18n="navActivities">Activities</span>
+        </button>
+        <button type="button" class="nav-item" data-view="emergency">
+          <span class="nav-icon">&#128680;</span>
+          <span data-i18n="navEmergency">Emergency</span>
+          <span id="sidebarAlertBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history">
+          <span class="nav-icon">&#128338;</span>
+          <span data-i18n="navHistory">Location History</span>
+        </button>
+        <button type="button" class="nav-item" data-view="safezone">
+          <span class="nav-icon">&#128737;&#65039;</span>
+          <span data-i18n="navSafeZone">Safe Zone</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-icon">&#9881;&#65039;</span>
+          <span data-i18n="navSettings">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="logoutBtn" class="nav-item">
+          <span class="nav-icon">&#128682;</span>
+          <span data-i18n="navLogout">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div id="globalDemoPill" class="demo-gps-pill">
+            <span class="pulse-dot"></span>
+            <span id="globalDemoText" data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="quickSosHeaderBtn" class="btn btn-sos btn-sm">
+            &#128680; <span data-i18n="sosTriggerBtn">SOS Emergency</span>
+          </button>
+
+          <button type="button" id="notifBellBtn" class="notif-btn" title="Notifications">
+            &#128276;
+            <span id="notifCountBadge" class="notif-count hidden">0</span>
+          </button>
+
+          <button type="button" id="langToggleBtn" class="btn btn-lang btn-sm" data-i18n="langSwitchBtn">
+            ಕನ್ನಡ
+          </button>
+
+          <div class="admin-chip">
+            <span>&#128100;</span>
+            <span id="adminNameDisplay">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrapper">
+        <!-- Global Outside Safe Zone Warning Banner -->
+        <div id="globalOutsideWarning" class="alert-banner-global hidden">
+          <span>&#9888;&#65039; <span data-i18n="outsideWarningBanner">DEMO WARNING: One or more students are currently outside the Safe Zone!</span></span>
+          <button type="button" class="btn btn-pink btn-sm" id="viewZoneBreachBtn" data-i18n="navSafeZone">Safe Zone</button>
+        </div>
+
+        <!-- ==================== VIEW: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view-section">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="navDashboard">Dashboard</h1>
+              <p data-i18n="appTagline">IoT-Based Real-Time GPS Tracking &amp; Safety Monitoring System for School Girls</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-purple">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiTotalStudents">Total Students</span>
+                <span class="kpi-icon">&#128105;&#8205;&#127891;</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalStudents">0</div>
+              <div class="kpi-sub" data-i18n="kpiTotalSub">Registered in SQLite database</div>
+            </div>
+
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiActiveStudents">Active Students</span>
+                <span class="kpi-icon">&#128225;</span>
+              </div>
+              <div class="kpi-value" id="kpiActiveStudents">0</div>
+              <div class="kpi-sub" data-i18n="kpiActiveSub">Monitored in tracking system</div>
+            </div>
+
+            <div class="kpi-card kpi-pink">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiEmergencyAlerts">Emergency Alerts</span>
+                <span class="kpi-icon">&#128680;</span>
+              </div>
+              <div class="kpi-value" id="kpiEmergencyAlerts">0</div>
+              <div class="kpi-sub" data-i18n="kpiAlertsSub">Active / unacknowledged alerts</div>
+            </div>
+
+            <div class="kpi-card kpi-safe">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiSafeStudents">Safe Students</span>
+                <span class="kpi-icon">&#128737;&#65039;</span>
+              </div>
+              <div class="kpi-value" id="kpiSafeStudents">0</div>
+              <div class="kpi-sub" data-i18n="kpiSafeSub">Inside safe zone with no SOS</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="liveMapTitle">Live School Campus Safety Map</h2>
+                <span id="dashSimStatusBadge" class="badge badge-blue" data-i18n="simStopped">Simulation Paused</span>
+              </div>
+
+              <div class="demo-map-banner">
+                <div>
+                  <strong data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</strong>
+                  <small data-i18n="demoBannerSub">Software Simulation Mode Active — Coordinates are simulated for demonstration</small>
+                </div>
+                <span class="badge badge-purple" data-i18n="sourceDemoBadge">DEMO GPS</span>
+              </div>
+
+              <div class="sim-controls-bar">
+                <button type="button" class="btn btn-primary btn-sm sim-start-btn" data-i18n="startSimBtn">Start Simulation</button>
+                <button type="button" class="btn btn-outline btn-sm sim-stop-btn" data-i18n="stopSimBtn">Stop Simulation</button>
+                <button type="button" class="btn btn-blue btn-sm sim-step-btn" data-i18n="updateLocBtn">Update Location</button>
+                <button type="button" class="btn btn-pink btn-sm sim-outside-btn" data-i18n="testOutsideBtn">Simulate Outside Safe Zone</button>
+              </div>
+
+              <div id="dashboardMap" class="map-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="notificationsTitle">Emergency Alert Notification Panel</h2>
+                <button type="button" class="btn btn-sos btn-sm" id="dashTriggerSosBtn" data-i18n="navSosQuick">SOS</button>
+              </div>
+              <div id="dashboardAlertsFeed"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="dashActivitiesTitle">Extra-Curricular Highlights</h2>
+              <button type="button" class="btn btn-pink btn-sm" id="dashOpenActivitiesBtn" data-i18n="viewAllActivitiesBtn">Open Activities</button>
+            </div>
+            <div id="dashboardActivitiesFeed" class="activities-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: STUDENTS ==================== -->
+        <section id="view-students" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="studentsTitle">Student Management</h1>
+              <p data-i18n="studentsSubtitle">Add, view, edit, and manage school girls and parent emergency contacts</p>
+            </div>
+            <button type="button" id="openAddStudentBtn" class="btn btn-primary">
+              + <span data-i18n="addStudentBtn">Add Student</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="toolbar-row">
+              <input
+                type="text"
+                id="studentSearchInput"
+                class="form-control"
+                data-i18n-placeholder="searchStudentsPlaceholder"
+                placeholder="Search by name, ID, class, or parent phone..."
+              />
+              <select id="studentStatusFilter" class="form-control" style="max-width: 180px;">
+                <option value="" data-i18n="filterAll">All Status</option>
+                <option value="ACTIVE" data-i18n="filterActive">Active</option>
+                <option value="INACTIVE" data-i18n="filterInactive">Inactive</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStudentId">Student ID</th>
+                    <th data-i18n="colStudentName">Student Name</th>
+                    <th data-i18n="colGender">Gender</th>
+                    <th data-i18n="colClass">Class / Dept</th>
+                    <th data-i18n="colParentName">Parent Name</th>
+                    <th data-i18n="colParentPhone">Parent Phone Number</th>
+                    <th data-i18n="colLocation">Location</th>
+                    <th data-i18n="colZoneStatus">Safe Zone Status</th>
+                    <th data-i18n="colStatus">Status</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: GPS TRACKING ==================== -->
+        <section id="view-tracking" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="navTracking">GPS Tracking</h1>
+              <p data-i18n="trackingPanelTitle">GPS Simulation Controls (No Hardware Needed)</p>
+            </div>
+            <span id="trackSimStatusBadge" class="badge badge-blue" data-i18n="simStopped">Simulation Paused</span>
+          </div>
+
+          <div class="card">
+            <div class="demo-map-banner">
+              <div>
+                <strong data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</strong>
+                <small data-i18n="demoBannerSub">Software Simulation Mode Active — Coordinates are simulated for demonstration</small>
+              </div>
+              <span class="badge badge-purple" data-i18n="sourceDemoBadge">DEMO GPS</span>
+            </div>
+
+            <div class="sim-controls-bar">
+              <label for="simStudentSelect" style="font-weight: 700; font-size: 0.85rem;" data-i18n="selectStudentLabel">
+                Select Student for Simulation / SOS
+              </label>
+              <select id="simStudentSelect" class="form-control" style="max-width: 260px;"></select>
+              <button type="button" class="btn btn-primary sim-start-btn" data-i18n="startSimBtn">Start Simulation</button>
+              <button type="button" class="btn btn-outline sim-stop-btn" data-i18n="stopSimBtn">Stop Simulation</button>
+              <button type="button" class="btn btn-blue sim-step-btn" data-i18n="updateLocBtn">Update Location</button>
+              <button type="button" class="btn btn-pink sim-outside-btn" data-i18n="testOutsideBtn">Simulate Outside Safe Zone</button>
+              <button type="button" class="btn btn-outline sim-inside-btn" data-i18n="returnInsideBtn">Return Inside Safe Zone</button>
+              <button type="button" id="openAddLocationTrackBtn" class="btn btn-primary open-add-loc-btn">+ <span data-i18n="addLocationBtn">Add Location</span></button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;" data-i18n="mapPickHint">
+              Tip: Click anywhere on the GPS Tracker map to prefill coordinates.
+            </p>
+
+            <div id="gpsTrackerTelemetryCard" class="tracker-telemetry-card"></div>
+
+            <div id="trackingMap" class="map-container" style="height: 460px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="studentZoneStatusTitle">Real-Time Safe Zone Status by Student</h2>
+              <span class="badge badge-purple" data-i18n="sourceDemoBadge">DEMO GPS</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStudentName">Student Name</th>
+                    <th data-i18n="colLocationDetails">Location Details</th>
+                    <th data-i18n="colLatitude">Latitude</th>
+                    <th data-i18n="colLongitude">Longitude</th>
+                    <th data-i18n="colZoneStatus">Safe Zone Status</th>
+                    <th data-i18n="colAlertSource">Source</th>
+                    <th data-i18n="colTime">Time</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="liveTelemetryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: EXTRA-CURRICULAR ACTIVITIES ==================== -->
+        <section id="view-activities" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="activitiesTitle">Extra-Curricular Activities &amp; Campus Life</h1>
+              <p data-i18n="activitiesSubtitle">Track sports, cultural clubs, STEM hackathons, NCC/NSS, and student achievements for school &amp; college</p>
+            </div>
+            <button type="button" id="openAddActivityBtn" class="btn btn-pink">
+              + <span data-i18n="addActivityBtn">Add Activity</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-purple">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="actTotalLabel">Total Activities</span>
+                <span class="kpi-icon">&#127942;</span>
+              </div>
+              <div class="kpi-value" id="actTotalCount">0</div>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="actOngoingLabel">Ongoing / Upcoming</span>
+                <span class="kpi-icon">&#128293;</span>
+              </div>
+              <div class="kpi-value" id="actOngoingCount">0</div>
+            </div>
+            <div class="kpi-card kpi-safe">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="actCompletedLabel">Completed Events</span>
+                <span class="kpi-icon">&#127881;</span>
+              </div>
+              <div class="kpi-value" id="actCompletedCount">0</div>
+            </div>
+            <div class="kpi-card kpi-pink">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="actPointsLabel">Total Activity Points</span>
+                <span class="kpi-icon">&#11088;</span>
+              </div>
+              <div class="kpi-value" id="actTotalPoints">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="leaderboardTitle">Student Activity Stars</h2>
+            </div>
+            <div id="activityLeaderboard" class="leaderboard-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="category-pills" id="activityCategoryPills">
+              <button type="button" class="cat-pill active" data-category="" data-i18n="catAll">All</button>
+              <button type="button" class="cat-pill" data-category="SPORTS" data-i18n="catSports">Sports</button>
+              <button type="button" class="cat-pill" data-category="CULTURAL" data-i18n="catCultural">Cultural</button>
+              <button type="button" class="cat-pill" data-category="STEM_TECH" data-i18n="catStem">STEM / Tech</button>
+              <button type="button" class="cat-pill" data-category="NCC_NSS" data-i18n="catNcc">NCC / NSS</button>
+              <button type="button" class="cat-pill" data-category="ARTS_DEBATE" data-i18n="catArts">Arts &amp; Debate</button>
+              <button type="button" class="cat-pill" data-category="FIELD_TRIP" data-i18n="catTrip">Field Trip</button>
+            </div>
+
+            <div id="activitiesGrid" class="activities-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: EMERGENCY / SOS ==================== -->
+        <section id="view-emergency" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="emergencyTitle">Emergency &amp; SOS Control Center</h1>
+              <p data-i18n="emergencySubtitle">Trigger demonstration SOS alerts, review active incidents, and resolve warnings</p>
+            </div>
+          </div>
+
+          <div class="sos-hero-box">
+            <h2 data-i18n="sosCardTitle">Emergency SOS Trigger (Demo)</h2>
+            <p data-i18n="sosCardDesc">Click the SOS Emergency button to generate an instant emergency alert saved to SQLite with date, time, and student location.</p>
+            <div class="toolbar-row" style="justify-content: center;">
+              <select id="sosStudentSelect" class="form-control" style="max-width: 280px;"></select>
+              <button type="button" id="emergencySosTriggerBtn" class="btn btn-sos">
+                &#128680; <span data-i18n="sosBigButton">TRIGGER SOS EMERGENCY</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="notificationsTitle">Emergency Alert Notification Panel</h2>
+              <select id="alertStatusFilter" class="form-control" style="max-width: 200px;">
+                <option value="" data-i18n="filterAllAlerts">All Alerts</option>
+                <option value="ACTIVE" data-i18n="alertStatusActive">ACTIVE</option>
+                <option value="ACKNOWLEDGED" data-i18n="alertStatusAcknowledged">ACKNOWLEDGED</option>
+                <option value="RESOLVED" data-i18n="alertStatusResolved">RESOLVED</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colAlertStudent">Student Name</th>
+                    <th data-i18n="colAlertType">Emergency Type</th>
+                    <th data-i18n="colAlertStatus">Emergency Status</th>
+                    <th data-i18n="colAlertDate">Date</th>
+                    <th data-i18n="colAlertTime">Time</th>
+                    <th data-i18n="colAlertCoords">Coordinates</th>
+                    <th data-i18n="colAlertSource">Source</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="alertsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: LOCATION HISTORY ==================== -->
+        <section id="view-history" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="historyTitle">Location History</h1>
+              <p data-i18n="historySubtitle">All demonstration and future hardware GPS coordinates stored in SQLite</p>
+            </div>
+            <span class="badge badge-blue" data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</span>
+          </div>
+
+          <div class="card">
+            <div class="toolbar-row">
+              <select id="historyStudentFilter" class="form-control" style="max-width: 240px;">
+                <option value="" data-i18n="allStudentsOption">All Students</option>
+              </select>
+              <input type="date" id="historyDateFilter" class="form-control" style="max-width: 190px;" />
+              <button type="button" id="refreshHistoryBtn" class="btn btn-primary btn-sm" data-i18n="refreshBtn">Refresh</button>
+              <button type="button" id="openAddLocationHistBtn" class="btn btn-pink btn-sm open-add-loc-btn">+ <span data-i18n="addLocationBtn">Add Location</span></button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStudentName">Student Name</th>
+                    <th data-i18n="colLocationDetails">Location Details</th>
+                    <th data-i18n="colLatitude">Latitude</th>
+                    <th data-i18n="colLongitude">Longitude</th>
+                    <th data-i18n="colDate">Date</th>
+                    <th data-i18n="colTime">Time</th>
+                    <th data-i18n="colZoneStatus">Safe Zone Status</th>
+                    <th data-i18n="colAlertSource">Source</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: SAFE ZONE ==================== -->
+        <section id="view-safezone" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="safeZoneTitle">Safe Zone Configuration &amp; Monitoring</h1>
+              <p data-i18n="safeZoneSubtitle">Monitor whether students are inside or outside the designated school safe zone</p>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="navSafeZone">Safe Zone</h2>
+                <span class="badge badge-purple" data-i18n="sourceDemoBadge">DEMO GPS</span>
+              </div>
+              <div id="safeZoneMap" class="map-container" style="height: 360px;"></div>
+            </div>
+
+            <div class="card">
+              <form id="safeZoneForm">
+                <input type="hidden" id="safeZoneIdInput" />
+                <div class="form-group">
+                  <label for="safeZoneKarnatakaSelect" data-i18n="karnatakaPresetLabel">Choose Karnataka Location (Auto-fills Address &amp; GPS)</label>
+                  <select id="safeZoneKarnatakaSelect" class="form-control karnataka-preset-select"></select>
+                </div>
+                <div class="form-group">
+                  <label for="zoneNameInput" data-i18n="zoneNameLabel">Safe Zone Name</label>
+                  <input type="text" id="zoneNameInput" class="form-control" required />
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="zoneLatInput" data-i18n="zoneLatLabel">Center Latitude</label>
+                    <input type="number" step="0.000001" id="zoneLatInput" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="zoneLngInput" data-i18n="zoneLngLabel">Center Longitude</label>
+                    <input type="number" step="0.000001" id="zoneLngInput" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="zoneRadiusInput" data-i18n="zoneRadiusLabel">Radius (Meters)</label>
+                  <input type="number" min="50" max="50000" id="zoneRadiusInput" class="form-control" required />
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                  <input type="checkbox" id="zoneActiveInput" checked />
+                  <label for="zoneActiveInput" style="margin: 0;" data-i18n="zoneActiveLabel">Safe Zone Monitoring Active</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="saveSafeZoneBtn">Save Safe Zone</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="studentZoneStatusTitle">Real-Time Safe Zone Status by Student</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStudentId">Student ID</th>
+                    <th data-i18n="colStudentName">Student Name</th>
+                    <th data-i18n="distanceFromCenter">Distance from center</th>
+                    <th data-i18n="colZoneStatus">Safe Zone Status</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="safeZoneStatusTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: SETTINGS & HARDWARE ==================== -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="settingsTitle">System Settings &amp; Future Hardware Integration</h1>
+              <p data-i18n="settingsSubtitle">Configure language, administrator password, and inspect ESP32 / NEO-6M / SIM800L API readiness</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="languageSettingsTitle">Language Preferences</h2>
+              </div>
+              <div class="toolbar-row">
+                <button type="button" id="setLangEnBtn" class="btn btn-outline" data-i18n="english">English</button>
+                <button type="button" id="setLangKnBtn" class="btn btn-pink" data-i18n="kannada">ಕನ್ನಡ (Kannada)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="securitySettingsTitle">Change Administrator Password</h2>
+              </div>
+              <form id="changePasswordForm">
+                <div class="form-group">
+                  <label for="currentPasswordInput" data-i18n="currentPassLabel">Current Password</label>
+                  <input type="password" id="currentPasswordInput" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="newPasswordInput" data-i18n="newPassLabel">New Password (min 8 chars)</label>
+                  <input type="password" id="newPasswordInput" class="form-control" minlength="8" required />
+                </div>
+                <button type="submit" class="btn btn-primary" data-i18n="updatePassBtn">Update Password</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="hardwareModuleTitle">Future Hardware Integration Module (Not Required Now)</h2>
+              <span id="hardwareOverallBadge" class="badge badge-blue" data-i18n="hardwareStatusReady">READY (NOT CONNECTED)</span>
+            </div>
+            <p data-i18n="hardwareModuleDesc" style="color: var(--text-muted); margin-bottom: 12px;">
+              GIRLSAFE works 100% in software simulation mode without hardware. When you purchase ESP32, NEO-6M GPS, SIM800L GSM, and an SOS push button, connect them to these ready endpoints:
+            </p>
+
+            <div id="hardwareModulesGrid" class="module-grid"></div>
+
+            <div class="code-box" id="hardwareApiExample"></div>
+
+            <h3 style="margin-top: 18px; margin-bottom: 10px; color: var(--purple-900);" data-i18n="smsQueueTitle">
+              SIM800L GSM SMS Dispatch Queue (Demo Preview)
+            </h3>
+            <div id="smsQueueContainer"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Emergency Notification Panel -->
+  <aside id="notifDrawer" class="notif-drawer" aria-hidden="true">
+    <div class="notif-drawer-header">
+      <h3 data-i18n="notificationsTitle">Emergency Alert Notification Panel</h3>
+      <button type="button" id="closeNotifDrawerBtn" class="btn btn-outline btn-sm" data-i18n="closePanel">Close</button>
+    </div>
+    <div id="notifDrawerBody" class="notif-drawer-body"></div>
+  </aside>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentFormModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="studentModalTitle" data-i18n="addStudentModalTitle">Add New Student</h3>
+        <button type="button" class="modal-close" id="closeStudentModalBtn">&times;</button>
+      </div>
+      <form id="studentForm">
+        <div class="modal-body">
+          <input type="hidden" id="editStudentDbId" />
+          <input type="hidden" id="studentPhotoDataInput" />
+
+          <div class="photo-upload-row">
+            <img id="studentPhotoPreviewImg" class="student-avatar-lg hidden" alt="Student Photo" />
+            <div id="studentPhotoInitials" class="student-avatar-lg">GS</div>
+            <div class="photo-upload-controls">
+              <strong style="font-size:0.88rem;color:var(--purple-900);" data-i18n="studentPhotoLabel">Student Photo</strong>
+              <div class="photo-upload-actions">
+                <input type="file" id="studentPhotoFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <button type="button" id="studentPhotoTriggerBtn" class="btn btn-outline btn-sm" data-i18n="uploadPhotoBtn">Upload Photo</button>
+                <button type="button" id="studentPhotoRemoveBtn" class="btn btn-danger-outline btn-sm hidden" data-i18n="removePhotoBtn">Remove Photo</button>
+              </div>
+              <small style="color:var(--text-muted);font-size:0.76rem;" data-i18n="photoHint">PNG, JPG or WEBP (auto-resized)</small>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="studentNameInput" data-i18n="studentNameLabel">Student Name</label>
+              <input type="text" id="studentNameInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="studentCodeInput" data-i18n="studentIdLabel">Student ID</label>
+              <input type="text" id="studentCodeInput" class="form-control" placeholder="GS-2026-006" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="classNameInput" data-i18n="classLabel">Class / Dept</label>
+              <input type="text" id="classNameInput" class="form-control" placeholder="Class 9 - A / B.Sc CS" required />
+            </div>
+            <div class="form-group">
+              <label for="studentStatusInput" data-i18n="statusLabel">Monitoring Status</label>
+              <select id="studentStatusInput" class="form-control">
+                <option value="ACTIVE" data-i18n="statusActive">Active</option>
+                <option value="INACTIVE" data-i18n="statusInactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="studentGenderInput" data-i18n="colGender">Gender</label>
+              <select id="studentGenderInput" class="form-control">
+                <option value="Girl" data-i18n="genderGirl">Girl</option>
+                <option value="Boy" data-i18n="genderBoy">Boy</option>
+                <option value="Other" data-i18n="genderOther">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="studentInstitutionInput" data-i18n="colInstitution">Campus</label>
+              <select id="studentInstitutionInput" class="form-control">
+                <option value="School" data-i18n="instSchool">School</option>
+                <option value="College" data-i18n="instCollege">College</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="studentInstitutionNameInput" data-i18n="institutionNameLabel">School / College Name</label>
+              <input type="text" id="studentInstitutionNameInput" class="form-control" data-i18n-placeholder="institutionNamePlaceholder" placeholder="e.g., Bengaluru National High School / PU College" />
+            </div>
+            <div class="form-group">
+              <label for="studentBloodGroupInput" data-i18n="bloodGroupLabel">Blood Group</label>
+              <input type="text" id="studentBloodGroupInput" class="form-control" placeholder="O+, A+, B+, AB+" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="studentHomeAddressInput" data-i18n="homeAddressLabel">Home Address (Karnataka)</label>
+            <input type="text" id="studentHomeAddressInput" class="form-control" data-i18n-placeholder="homeAddressPlaceholder" placeholder="e.g., 14th Cross, Malleshwaram, Bengaluru, Karnataka" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="parentNameInput" data-i18n="parentNameLabel">Parent Name</label>
+              <input type="text" id="parentNameInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="parentPhoneInput" data-i18n="parentPhoneLabel">Parent Phone Number</label>
+              <input type="text" id="parentPhoneInput" class="form-control" placeholder="+91 98450 00000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="studentKarnatakaSelect" data-i18n="karnatakaPresetLabel">Choose Karnataka Location (Auto-fills Address &amp; GPS)</label>
+            <select id="studentKarnatakaSelect" class="form-control karnataka-preset-select"></select>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <label style="margin:0;" data-i18n="startingLocationLabel">Demo Location (Optional Lat / Lng)</label>
+              <button type="button" id="studentUseCenterBtn" class="btn btn-outline btn-sm" data-i18n="useCampusCenterBtn">Use School Center</button>
+            </div>
+            <div class="form-grid-2">
+              <input type="number" step="0.000001" id="studentLatInput" class="form-control" placeholder="12.971600" />
+              <input type="number" step="0.000001" id="studentLngInput" class="form-control" placeholder="77.594600" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="studentLocationDetailsInput" data-i18n="locationDetailsLabel">Location Details (Landmark / Place)</label>
+            <input type="text" id="studentLocationDetailsInput" class="form-control" data-i18n-placeholder="locationDetailsPlaceholder" placeholder="e.g., Main Gate, Computer Lab, Sports Ground" />
+          </div>
+
+          <div class="form-group">
+            <label for="deviceIdInput" data-i18n="deviceIdLabel">Future ESP32 Device ID (Optional)</label>
+            <input type="text" id="deviceIdInput" class="form-control" placeholder="ESP32-SIM-006" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelStudentModalBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Student Details Modal -->
+  <div id="studentViewModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="viewStudentModalTitle">Student Safety Profile</h3>
+        <button type="button" class="modal-close" id="closeViewModalBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="studentViewBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="closeViewModalFooterBtn" data-i18n="closePanel">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Demo Location Modal -->
+  <div id="locationFormModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="addLocationModalTitle">Add Demo Location</h3>
+        <button type="button" class="modal-close" id="closeLocationModalBtn">&times;</button>
+      </div>
+      <form id="locationForm">
+        <div class="modal-body">
+          <div class="demo-note-banner" style="margin-bottom: 14px;">
+            <span class="pulse-dot"></span>
+            <span data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</span>
+          </div>
+          <div class="form-group">
+            <label for="locationStudentSelect" data-i18n="locationStudentLabel">Select Student</label>
+            <select id="locationStudentSelect" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="manualLocKarnatakaSelect" data-i18n="karnatakaPresetLabel">Choose Karnataka Location (Auto-fills Address &amp; GPS)</label>
+            <select id="manualLocKarnatakaSelect" class="form-control karnataka-preset-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="manualLocDetailsInput" data-i18n="locationDetailsLabel">Location Address / Details (Karnataka)</label>
+            <input type="text" id="manualLocDetailsInput" class="form-control" data-i18n-placeholder="locationDetailsPlaceholder" placeholder="e.g., Main Gate, Computer Lab, Sports Ground" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="manualLocLatInput" data-i18n="colLatitude">Latitude</label>
+              <input type="number" step="0.000001" id="manualLocLatInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="manualLocLngInput" data-i18n="colLongitude">Longitude</label>
+              <input type="number" step="0.000001" id="manualLocLngInput" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="manualLocSpeedInput" data-i18n="speedLabel">Speed (km/h)</label>
+              <input type="number" step="0.1" min="0" max="200" id="manualLocSpeedInput" class="form-control" value="2.5" />
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <button type="button" id="manualLocUseCenterBtn" class="btn btn-outline btn-block" data-i18n="useCampusCenterBtn">
+                Use School Center
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelLocationModalBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveLocationBtn">Save Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Extra-Curricular Activity Modal -->
+  <div id="activityFormModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="activityModalTitle" data-i18n="addActivityModalTitle">Add Extra-Curricular Activity</h3>
+        <button type="button" class="modal-close" id="closeActivityModalBtn">&times;</button>
+      </div>
+      <form id="activityForm">
+        <div class="modal-body">
+          <input type="hidden" id="editActivityId" />
+          <div class="form-group">
+            <label for="activityStudentSelect" data-i18n="locationStudentLabel">Select Student</label>
+            <select id="activityStudentSelect" class="form-control" required></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="activityTitleInput" data-i18n="actTitleLabel">Activity Name / Club</label>
+              <input type="text" id="activityTitleInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="activityCategoryInput" data-i18n="actCategoryLabel">Category</label>
+              <select id="activityCategoryInput" class="form-control">
+                <option value="SPORTS" data-i18n="catSports">Sports</option>
+                <option value="CULTURAL" data-i18n="catCultural">Cultural</option>
+                <option value="STEM_TECH" data-i18n="catStem">STEM / Tech</option>
+                <option value="NCC_NSS" data-i18n="catNcc">NCC / NSS</option>
+                <option value="ARTS_DEBATE" data-i18n="catArts">Arts &amp; Debate</option>
+                <option value="FIELD_TRIP" data-i18n="catTrip">Field Trip</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="activityVenueInput" data-i18n="actVenueLabel">Venue / Location Details</label>
+            <input type="text" id="activityVenueInput" class="form-control" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="activityLatInput" data-i18n="colLatitude">Latitude</label>
+              <input type="number" step="0.000001" id="activityLatInput" class="form-control" placeholder="12.971600" />
+            </div>
+            <div class="form-group">
+              <label for="activityLngInput" data-i18n="colLongitude">Longitude</label>
+              <input type="number" step="0.000001" id="activityLngInput" class="form-control" placeholder="77.594600" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="activityDateInput" data-i18n="actDateLabel">Date</label>
+              <input type="date" id="activityDateInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="activityTimeInput" data-i18n="actTimeLabel">Time</label>
+              <input type="text" id="activityTimeInput" class="form-control" placeholder="16:00" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="activityPointsInput" data-i18n="actPointsFieldLabel">Activity Points</label>
+              <input type="number" min="0" max="1000" id="activityPointsInput" class="form-control" value="25" />
+            </div>
+            <div class="form-group">
+              <label for="activityStatusInput" data-i18n="actStatusLabel">Activity Status</label>
+              <select id="activityStatusInput" class="form-control">
+                <option value="UPCOMING" data-i18n="actStatusUpcoming">UPCOMING</option>
+                <option value="ONGOING" data-i18n="actStatusOngoing">ONGOING</option>
+                <option value="COMPLETED" data-i18n="actStatusCompleted">COMPLETED</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="activityAchievementInput" data-i18n="actAchievementLabel">Achievement / Role (Optional)</label>
+            <input type="text" id="activityAchievementInput" class="form-control" placeholder="Team Captain / Winner" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelActivityModalBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-pink" data-i18n="saveActivityBtn">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
