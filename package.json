@@ -1,28 +1,19 @@
 {
-  "name": "girlsafe",
-  "version": "1.0.0",
-  "description": "GIRLSAFE - IoT-Based Real-Time GPS Tracking and Safety Monitoring System for School Girls",
+  "name": "safesteps-gps-student-safety",
+  "version": "2.0.0",
+  "description": "Consent-based student safety and location sharing platform",
   "main": "server.js",
-  "engines": {
-    "node": ">=22.14.0"
-  },
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/api.test.js"
+    "dev": "node --watch server.js"
   },
-  "keywords": [
-    "girlsafe",
-    "iot",
-    "gps-tracking",
-    "school-safety",
-    "express",
-    "sqlite",
-    "leaflet"
-  ],
-  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^4.21.2",
-    "helmet": "^8.0.0",
-    "leaflet": "^1.9.4"
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0"
   }
 }
