@@ -32,18 +32,18 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const KARNATAKA_LOCATIONS = [
-    { name: 'Bengaluru National High School — MG Road Campus Gate, Bengaluru, Karnataka', lat: 12.9718, lng: 77.5948 },
-    { name: 'Karnataka Pre-University College — Cubbon Park Road, Bengaluru, Karnataka', lat: 12.9726, lng: 77.5955 },
-    { name: 'Vidya Mandir Public School — Kasturba Road, Bengaluru, Karnataka', lat: 12.9708, lng: 77.5939 },
-    { name: 'St. Aloysius Degree College — Vidhana Soudha Rd, Bengaluru, Karnataka', lat: 12.9721, lng: 77.5932 },
-    { name: 'Visvesvaraya Engineering College — St. Marks Road Gate, Bengaluru, Karnataka', lat: 12.9711, lng: 77.5961 },
-    { name: 'National Public School — Indiranagar / Chinnaswamy Gate, Bengaluru, Karnataka', lat: 12.9729, lng: 77.5938 },
-    { name: 'Mount Carmel Women\'s College — Lavelle Road / Vasanth Nagar, Bengaluru, Karnataka', lat: 12.9704, lng: 77.5951 },
-    { name: 'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka', lat: 12.9733, lng: 77.5945 },
-    { name: 'BMS College of Engineering — Cubbon Park / Basavanagudi, Bengaluru, Karnataka', lat: 12.9715, lng: 77.5929 },
-    { name: 'Bishop Cotton Girls\' School — St. Marks Cathedral Block, Bengaluru, Karnataka', lat: 12.9709, lng: 77.5957 },
-    { name: 'Malleshwaram 8th Cross, Bengaluru, Karnataka', lat: 13.0031, lng: 77.5643 },
-    { name: 'Jayanagar 4th Block, Bengaluru, Karnataka', lat: 12.9299, lng: 77.5824 },
+    { name: 'Bengaluru National High School — Basavanagudi, Bengaluru, Karnataka', lat: 12.9489, lng: 77.5735 },
+    { name: 'Karnataka Pre-University College — Jayanagar 4th Block, Bengaluru, Karnataka', lat: 12.9299, lng: 77.5824 },
+    { name: 'Vidya Mandir Public School — Malleshwaram 11th Cross, Bengaluru, Karnataka', lat: 13.0031, lng: 77.5643 },
+    { name: 'St. Aloysius Degree College — Langford Road, Bengaluru, Karnataka', lat: 12.9629, lng: 77.5968 },
+    { name: 'Visvesvaraya Engineering College — KR Circle, Bengaluru, Karnataka', lat: 12.9756, lng: 77.5866 },
+    { name: 'National Public School — 12th Main Indiranagar, Bengaluru, Karnataka', lat: 12.9784, lng: 77.6408 },
+    { name: 'Mount Carmel Women\'s College — Palace Rd Vasanth Nagar, Bengaluru, Karnataka', lat: 12.9879, lng: 77.5882 },
+    { name: 'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka', lat: 12.9815, lng: 77.5991 },
+    { name: 'BMS College of Engineering — Bull Temple Road, Bengaluru, Karnataka', lat: 12.9410, lng: 77.5655 },
+    { name: 'Bishop Cotton Girls\' School — St. Marks Road, Bengaluru, Karnataka', lat: 12.9721, lng: 77.5995 },
+    { name: 'MG Road / Cubbon Park Central Hub, Bengaluru, Karnataka', lat: 12.9716, lng: 77.5946 },
+    { name: 'Yelahanka New Town, Bengaluru, Karnataka', lat: 13.1007, lng: 77.5963 },
     { name: 'Manasagangotri Campus, Mysuru, Karnataka', lat: 12.3133, lng: 76.6203 },
     { name: 'Hampankatta / Light House Hill, Mangaluru, Karnataka', lat: 12.8698, lng: 74.8430 },
     { name: 'Vidyanagar Campus, Hubballi, Karnataka', lat: 15.3647, lng: 75.1240 },
@@ -276,10 +276,29 @@ document.addEventListener('DOMContentLoaded', () => {
       ? [state.safeZone.latitude, state.safeZone.longitude]
       : [12.9716, 77.5946];
 
-    const map = window.L.map(elementId, { zoomControl: true }).setView(center, 15);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const map = window.L.map(elementId, { zoomControl: true }).setView(center, 12);
+    const googleStreets = window.L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      attribution: '&copy; Google Maps'
+    });
+    const googleHybrid = window.L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      attribution: '&copy; Google Maps'
+    });
+    const googleSatellite = window.L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      attribution: '&copy; Google Maps'
+    });
+    const osm = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
+    });
+    googleStreets.addTo(map);
+    window.L.control.layers({
+      'Google Maps': googleStreets,
+      'Google Satellite': googleSatellite,
+      'Google Hybrid': googleHybrid,
+      OpenStreetMap: osm
     }).addTo(map);
 
     if (key === 'safezone') {
@@ -314,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function isSafePhotoData(photo) {
-    return typeof photo === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(photo);
+    return typeof photo === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(photo);
   }
 
   function renderAvatarHtml(student, size = 'sm') {
@@ -327,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function compressPhotoToDataUrl(file) {
     return new Promise((resolve, reject) => {
-      if (!file || !/^image\/(png|jpeg|jpg|webp)$/i.test(file.type)) {
+      if (!file || !/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
         reject(new Error(i18n.t('notifyPhotoInvalid')));
         return;
       }
@@ -337,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const img = new Image();
         img.onerror = () => reject(new Error(i18n.t('notifyPhotoInvalid')));
         img.onload = () => {
-          const maxSize = 256;
+          const maxSize = 400;
           let w = img.width;
           let h = img.height;
           if (w > maxSize || h > maxSize) {
@@ -354,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          resolve(canvas.toDataURL('image/jpeg', 0.86));
         };
         img.src = reader.result;
       };
@@ -433,7 +452,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <small><strong>${esc(s.location.location_details || 'Karnataka, India')}</strong></small><br/>
           <small>${esc(i18n.t('colLatitude'))}: ${latNum.toFixed(6)}</small><br/>
           <small>${esc(i18n.t('colLongitude'))}: ${lngNum.toFixed(6)}</small><br/>
-          <small>${esc(i18n.t('distanceFromCenter'))}: ${s.location.distance_meters ?? 0} ${esc(i18n.t('metersUnit'))}</small>
+          <small>${esc(i18n.t('distanceFromCenter'))}: ${s.location.distance_meters ?? 0} ${esc(i18n.t('metersUnit'))}</small><br/>
+          <a href="https://www.google.com/maps?q=${latNum},${lngNum}" target="_blank" rel="noopener" class="gmap-link-pill">&#127757; ${esc(i18n.t('openGoogleMapsBtn'))} &#8599;</a>
         </div>
       `;
 
@@ -558,6 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const res = await api.request(`/api/students?${params.toString()}`);
     state.students = res.students || [];
     populateStudentSelectors();
+    renderChildrenPhotoSpace();
     renderStudentsTable();
   }
 
@@ -650,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <td>
               <strong>${esc(d.title)}</strong><br/>
               <small style="color:var(--text-muted);">${esc(d.file_name)} (${sizeKb} KB)</small>
+              ${d.notes ? `<div style="font-size:0.76rem;color:var(--purple-800);margin-top:3px;">${esc(d.notes)}</div>` : ''}
             </td>
             <td><span class="badge badge-purple">${esc(docTypeLabel(d.doc_type))}</span></td>
             <td>${esc(d.issued_by || '--')}</td>
@@ -820,6 +842,34 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('notifDrawerBody').innerHTML = renderAlertCardsHtml(state.alerts);
   }
 
+  let pendingPhotoStudentId = null;
+
+  function renderChildrenPhotoSpace() {
+    const grid = document.getElementById('childrenPhotoGrid');
+    if (!grid) return;
+    if (state.students.length === 0) {
+      grid.innerHTML = `<p style="color:var(--text-muted);">${esc(i18n.t('noStudentsFound'))}</p>`;
+      return;
+    }
+    grid.innerHTML = state.students
+      .map((s) => {
+        const imgHtml = isSafePhotoData(s.photo_data)
+          ? `<img src="${esc(s.photo_data)}" alt="${esc(s.student_name)}" />`
+          : esc(getInitials(s.student_name));
+        return `
+          <div class="photo-space-card">
+            <div class="photo-space-frame">${imgHtml}</div>
+            <div>
+              <strong style="font-size:0.84rem;color:var(--purple-900);display:block;">${esc(s.student_name)}</strong>
+              <small style="font-size:0.72rem;color:var(--text-muted);">${esc(s.student_code)}</small>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm stu-photo-btn" data-id="${s.id}">&#128247; ${esc(i18n.t('changePhotoBtn'))}</button>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
   function renderStudentsTable() {
     const tbody = document.getElementById('studentsTableBody');
     if (state.students.length === 0) {
@@ -875,12 +925,14 @@ document.addEventListener('DOMContentLoaded', () => {
             <td>
               <div style="font-size:0.82rem;font-weight:600;color:var(--purple-900);">${esc(locDetails || '--')}</div>
               <small style="color:var(--text-muted);">${esc(locText)}</small>
+              ${loc ? `<br/><a href="https://www.google.com/maps?q=${Number(loc.latitude)},${Number(loc.longitude)}" target="_blank" rel="noopener" class="gmap-link-pill">&#127757; ${esc(i18n.t('openGoogleMapsBtn'))} &#8599;</a>` : ''}
             </td>
             <td>${zoneBadgeHtml(inside)}</td>
             <td>${statusBadge}</td>
             <td>
               <div class="action-group">
                 <button type="button" class="btn btn-outline btn-sm stu-view-btn" data-id="${s.id}">${esc(i18n.t('viewBtn'))}</button>
+                <button type="button" class="btn btn-outline btn-sm stu-photo-btn" data-id="${s.id}">&#128247; ${esc(i18n.t('changePhotoBtn'))}</button>
                 <button type="button" class="btn btn-blue btn-sm stu-locate-btn" data-id="${s.id}">${esc(i18n.t('locateBtn'))}</button>
                 ${permUrl ? `<button type="button" class="btn btn-pink btn-sm stu-link-btn" data-url="${esc(permUrl)}">&#128279; ${esc(i18n.t('permLinkBtn'))}</button>` : ''}
                 <button type="button" class="btn btn-outline btn-sm stu-edit-btn" data-id="${s.id}">${esc(i18n.t('editBtn'))}</button>
@@ -908,6 +960,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const loc = student.location;
+    const gmapBtn = document.getElementById('trackerOpenGoogleMapsLink');
+    if (gmapBtn && loc) {
+      gmapBtn.href = `https://www.google.com/maps?q=${Number(loc.latitude)},${Number(loc.longitude)}`;
+    }
     card.innerHTML = `
       <div class="tracker-student-info">
         ${renderAvatarHtml(student, 'lg')}
@@ -1257,6 +1313,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderAll() {
     populateKarnatakaLocationSelects();
     renderSimulationBadges();
+    renderChildrenPhotoSpace();
     renderStudentsTable();
     renderAlertsFeeds();
     renderAlertsTable();
@@ -1540,6 +1597,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('trackerSchoolJumpSelect')?.addEventListener('change', (e) => {
+    const loc = KARNATAKA_LOCATIONS[Number(e.target.value)];
+    if (!loc) return;
+    if (maps.tracking.map) {
+      maps.tracking.map.setView([loc.lat, loc.lng], 16);
+      window.L.popup()
+        .setLatLng([loc.lat, loc.lng])
+        .setContent(`<strong>${esc(loc.name)}</strong><br/><a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener" class="gmap-link-pill">&#127757; ${esc(i18n.t('openGoogleMapsBtn'))} &#8599;</a>`)
+        .openOn(maps.tracking.map);
+    }
+    const gmapBtn = document.getElementById('trackerOpenGoogleMapsLink');
+    if (gmapBtn) gmapBtn.href = `https://www.google.com/maps?q=${loc.lat},${loc.lng}`;
+  });
+
   document.getElementById('openAddStudentBtn').addEventListener('click', () => openStudentFormModal(null));
   document.getElementById('closeStudentModalBtn').addEventListener('click', closeStudentFormModal);
   document.getElementById('cancelStudentModalBtn').addEventListener('click', closeStudentFormModal);
@@ -1790,6 +1861,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closeViewModalFooterBtn').addEventListener('click', () => viewModal.classList.add('hidden'));
 
   document.getElementById('studentsTableBody').addEventListener('click', async (e) => {
+    const photoBtn = e.target.closest('.stu-photo-btn');
+    if (photoBtn) {
+      pendingPhotoStudentId = Number(photoBtn.getAttribute('data-id'));
+      const quickInput = document.getElementById('quickChildPhotoInput');
+      if (quickInput) {
+        quickInput.value = '';
+        quickInput.click();
+      }
+      return;
+    }
+
     const viewBtn = e.target.closest('.stu-view-btn');
     if (viewBtn) {
       openStudentProfile(viewBtn.getAttribute('data-id'));
@@ -1841,6 +1923,35 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
       }
+    }
+  });
+
+  document.getElementById('childrenPhotoGrid')?.addEventListener('click', (e) => {
+    const photoBtn = e.target.closest('.stu-photo-btn');
+    if (!photoBtn) return;
+    pendingPhotoStudentId = Number(photoBtn.getAttribute('data-id'));
+    const quickInput = document.getElementById('quickChildPhotoInput');
+    if (quickInput) {
+      quickInput.value = '';
+      quickInput.click();
+    }
+  });
+
+  document.getElementById('quickChildPhotoInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !pendingPhotoStudentId) return;
+    try {
+      const dataUrl = await compressPhotoToDataUrl(file);
+      const res = await api.request(`/api/students/${pendingPhotoStudentId}/photo`, {
+        method: 'PATCH',
+        body: { photo_data: dataUrl }
+      });
+      showToast(i18n.t('notifyPhotoUpdated', { name: res.student.student_name }), 'success');
+      await Promise.all([loadStudents(), loadDashboardAndTracking()]);
+    } catch (err) {
+      showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
+    } finally {
+      pendingPhotoStudentId = null;
     }
   });
 
@@ -2031,22 +2142,17 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const fileInput = document.getElementById('docFileInput');
     const file = fileInput.files && fileInput.files[0];
-    if (!file) {
-      showToast(i18n.t('notifyErrorPrefix') + 'Please select a file.', 'error');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = async () => {
+    const basePayload = {
+      student_id: Number(document.getElementById('docStudentSelect').value),
+      title: document.getElementById('docTitleInput').value.trim(),
+      doc_type: document.getElementById('docTypeInput').value,
+      issued_by: document.getElementById('docIssuedByInput').value.trim(),
+      issued_date: document.getElementById('docIssuedDateInput').value,
+      notes: document.getElementById('docNotesInput')?.value.trim() || ''
+    };
+
+    const submitPayload = async (payload) => {
       try {
-        const payload = {
-          student_id: Number(document.getElementById('docStudentSelect').value),
-          title: document.getElementById('docTitleInput').value.trim(),
-          doc_type: document.getElementById('docTypeInput').value,
-          issued_by: document.getElementById('docIssuedByInput').value.trim(),
-          issued_date: document.getElementById('docIssuedDateInput').value,
-          file_name: file.name,
-          file_data: reader.result
-        };
         const res = await api.request('/api/documents', { method: 'POST', body: payload });
         closeDocModal();
         showToast(i18n.t('notifyDocAdded', { title: res.document.title }), 'success');
@@ -2054,6 +2160,24 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
       }
+    };
+
+    if (!file) {
+      await submitPayload({
+        ...basePayload,
+        file_name: `${basePayload.title.slice(0, 40) || 'certificate'}.txt`,
+        file_data: ''
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      await submitPayload({
+        ...basePayload,
+        file_name: file.name,
+        file_data: reader.result
+      });
     };
     reader.readAsDataURL(file);
   });
@@ -2093,19 +2217,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Change Password
+  // Change Admin Username & Password
   document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const new_username = document.getElementById('newUsernameInput')?.value.trim() || '';
+    const full_name = document.getElementById('adminFullNameInput')?.value.trim() || '';
     const current_password = document.getElementById('currentPasswordInput').value;
     const new_password = document.getElementById('newPasswordInput').value;
 
     try {
-      await api.request('/api/auth/change-password', {
+      const res = await api.request('/api/auth/change-credentials', {
         method: 'POST',
-        body: { current_password, new_password }
+        body: { new_username, full_name, current_password, new_password }
       });
+      state.admin = res.admin;
+      document.getElementById('adminNameDisplay').textContent = res.admin.username;
       document.getElementById('changePasswordForm').reset();
-      showToast(i18n.t('notifyPasswordUpdated'), 'success');
+      showToast(i18n.t('notifyCredentialsUpdated'), 'success');
     } catch (err) {
       showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
     }

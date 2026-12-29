@@ -99,6 +99,19 @@ document.addEventListener('DOMContentLoaded', () => {
       permInput.value = `${window.location.origin}/p/${encodeURIComponent(token)}`;
     }
 
+    const coordsEl = document.getElementById('scanDetailsGrid');
+    if (coordsEl && loc) {
+      const lat = Number(loc.latitude);
+      const lng = Number(loc.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        const gmapDiv = document.createElement('div');
+        gmapDiv.className = 'profile-field';
+        gmapDiv.style.gridColumn = '1 / -1';
+        gmapDiv.innerHTML = `<a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="btn btn-blue btn-sm">&#127757; Open Live Location in Google Maps &#8599;</a>`;
+        coordsEl.appendChild(gmapDiv);
+      }
+    }
+
     const acts = scanData.activities || [];
     document.getElementById('scanActivitiesList').innerHTML =
       acts.length === 0
@@ -124,9 +137,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const lng = Number(loc.longitude);
       if (!map && Number.isFinite(lat) && Number.isFinite(lng)) {
         map = window.L.map('scanMap').setView([lat, lng], 15);
-        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const googleStreets = window.L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+          maxZoom: 20,
+          attribution: '&copy; Google Maps'
+        });
+        const googleHybrid = window.L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+          maxZoom: 20,
+          attribution: '&copy; Google Maps'
+        });
+        const osm = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; OpenStreetMap contributors'
+        });
+        googleStreets.addTo(map);
+        window.L.control.layers({
+          'Google Maps': googleStreets,
+          'Google Satellite': googleHybrid,
+          OpenStreetMap: osm
         }).addTo(map);
 
         if (z) {

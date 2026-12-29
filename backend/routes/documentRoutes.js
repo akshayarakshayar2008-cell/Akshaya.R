@@ -14,7 +14,17 @@ const MIME_EXT_MAP = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',
   'image/webp': '.webp',
-  'text/plain': '.txt'
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg',
+  'text/plain': '.txt',
+  'text/csv': '.csv',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-powerpoint': '.ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',
+  'application/octet-stream': '.bin'
 };
 
 function ensureDocsDir() {
@@ -82,11 +92,12 @@ module.exports = function createDocumentRoutes(db) {
     const docType = cleanString(req.body?.doc_type || 'CERTIFICATE').toUpperCase();
     const issuedBy = cleanString(req.body?.issued_by);
     const issuedDate = cleanString(req.body?.issued_date);
+    const notes = cleanString(req.body?.notes).slice(0, 2000);
     const rawFileName = cleanString(req.body?.file_name) || 'certificate';
     const fileDataUrl = typeof req.body?.file_data === 'string' ? req.body.file_data.trim() : '';
 
-    if (title.length < 2 || title.length > 120) {
-      return res.status(400).json({ success: false, error: 'Document title must be 2 to 120 characters.' });
+    if (title.length < 2 || title.length > 250) {
+      return res.status(400).json({ success: false, error: 'Document title must be 2 to 250 characters.' });
     }
     if (!ALLOWED_DOC_TYPES.includes(docType)) {
       return res.status(400).json({ success: false, error: 'Invalid document type.' });
@@ -95,29 +106,39 @@ module.exports = function createDocumentRoutes(db) {
       return res.status(400).json({ success: false, error: 'Issued date must be YYYY-MM-DD.' });
     }
 
-    const match = /^data:([A-Za-z0-9/+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(fileDataUrl);
-    if (!match) {
-      return res.status(400).json({
-        success: false,
-        error: 'Please upload a valid PDF, PNG, JPG, WEBP, or TXT file.'
-      });
-    }
+    let mimeType = 'text/plain';
+    let ext = '.txt';
+    let buffer = null;
 
-    const mimeType = match[1].toLowerCase();
-    const ext = MIME_EXT_MAP[mimeType];
-    if (!ext) {
-      return res.status(400).json({
-        success: false,
-        error: 'Unsupported file type. Allowed: PDF, PNG, JPG, WEBP, TXT.'
-      });
-    }
-
-    const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
-      return res.status(400).json({
-        success: false,
-        error: 'File size must be between 1 byte and 2 MB.'
-      });
+    if (fileDataUrl) {
+      const match = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(fileDataUrl);
+      if (!match) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid uploaded file encoding.'
+        });
+      }
+      mimeType = match[1].toLowerCase();
+      const rawExt = path.extname(rawFileName).toLowerCase();
+      ext = MIME_EXT_MAP[mimeType] || (/^\.[a-z0-9]{1,8}$/i.test(rawExt) ? rawExt : '.bin');
+      buffer = Buffer.from(match[2], 'base64');
+      if (buffer.length === 0 || buffer.length > 10 * 1024 * 1024) {
+        return res.status(400).json({
+          success: false,
+          error: 'File size must be between 1 byte and 10 MB.'
+        });
+      }
+    } else {
+      const recordText =
+        `GIRLSAFE STUDENT DOCUMENT RECORD\n` +
+        `================================\n` +
+        `Title: ${title}\n` +
+        `Type: ${docType}\n` +
+        `Student: ${student.student_name} (${student.student_code})\n` +
+        `Issued By: ${issuedBy || 'School / College'}\n` +
+        `Issued Date: ${issuedDate || formatLocalTimestamp().split(' ')[0]}\n` +
+        (notes ? `Details / Notes:\n${notes}\n` : '');
+      buffer = Buffer.from(recordText, 'utf8');
     }
 
     ensureDocsDir();
@@ -129,8 +150,8 @@ module.exports = function createDocumentRoutes(db) {
     const now = formatLocalTimestamp();
     const result = db
       .prepare(
-        `INSERT INTO Documents (student_id, title, doc_type, file_name, stored_file_path, mime_type, file_size, issued_by, issued_date, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO Documents (student_id, title, doc_type, file_name, stored_file_path, mime_type, file_size, issued_by, issued_date, notes, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         studentId,
@@ -142,6 +163,7 @@ module.exports = function createDocumentRoutes(db) {
         buffer.length,
         issuedBy,
         issuedDate || now.split(' ')[0],
+        notes,
         now
       );
 

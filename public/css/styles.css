@@ -1562,6 +1562,71 @@ tr:hover td {
   margin: 6px 0;
 }
 
+.photo-space-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.photo-space-card {
+  background: linear-gradient(180deg, var(--purple-50), var(--white));
+  border: 1.5px dashed var(--purple-200);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.photo-space-card:hover {
+  border-color: var(--pink-500);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.photo-space-frame {
+  width: 74px;
+  height: 74px;
+  border-radius: 18px;
+  border: 2px solid var(--purple-200);
+  overflow: hidden;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--purple-800);
+  font-size: 1.2rem;
+}
+
+.photo-space-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gmap-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 3px;
+}
+
+.gmap-link-pill:hover {
+  background: #dbeafe;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1120px) {
   .kpi-grid {

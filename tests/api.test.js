@@ -361,22 +361,54 @@ async function runTests() {
     assert.equal(hwSos.status, 201);
     assert.equal(hwSos.json.alert.source, 'HARDWARE_SOS_BUTTON');
 
-    console.log('11. Checking Student delete & Password change...');
+    console.log('11. Checking Photo slot update, Flexible Document upload, Student delete & Username/Password change...');
+    const photoPatch = await api(`/api/students/${createdId}/photo`, {
+      method: 'PATCH',
+      body: { photo_data: samplePng }
+    });
+    assert.equal(photoPatch.status, 200);
+    assert.equal(photoPatch.json.student.photo_data, samplePng);
+
+    const docNotesOnly = await api('/api/documents', {
+      method: 'POST',
+      body: {
+        student_id: createdId,
+        title: 'State Science Exhibition Gold Certificate',
+        doc_type: 'CERTIFICATE',
+        issued_by: 'Karnataka State Education Board',
+        issued_date: '2026-12-29',
+        notes: 'Awarded 1st Prize with 98% distinction and special safety leadership badge.'
+      }
+    });
+    assert.equal(docNotesOnly.status, 201);
+    assert.equal(docNotesOnly.json.document.title, 'State Science Exhibition Gold Certificate');
+    const createdDocId = docNotesOnly.json.document.id;
+
+    const delDoc = await api(`/api/documents/${createdDocId}`, { method: 'DELETE' });
+    assert.equal(delDoc.status, 200);
+
     const delStu = await api(`/api/students/${createdId}`, { method: 'DELETE' });
     assert.equal(delStu.status, 200);
 
-    const chPass = await api('/api/auth/change-password', {
+    const chCreds = await api('/api/auth/change-credentials', {
       method: 'POST',
-      body: { current_password: 'Girlsafe@2026', new_password: 'NewGirlsafe@2026' }
+      body: {
+        current_password: 'Girlsafe@2026',
+        new_username: 'principal_admin',
+        full_name: 'Principal Safety Admin',
+        new_password: 'NewGirlsafe@2026'
+      }
     });
-    assert.equal(chPass.status, 200);
+    assert.equal(chCreds.status, 200);
+    assert.equal(chCreds.json.admin.username, 'principal_admin');
 
     const relogin = await api('/api/auth/login', {
       method: 'POST',
       noCookie: true,
-      body: { username: 'admin', password: 'NewGirlsafe@2026' }
+      body: { username: 'principal_admin', password: 'NewGirlsafe@2026' }
     });
     assert.equal(relogin.status, 200);
+    assert.equal(relogin.json.admin.username, 'principal_admin');
 
     console.log('ALL 11 API & SECURITY TEST SUITES PASSED!');
   } finally {

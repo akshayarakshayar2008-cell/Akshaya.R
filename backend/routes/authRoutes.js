@@ -10,7 +10,11 @@ const {
   recordLoginFailure,
   clearLoginFailures
 } = require('../middleware/auth');
-const { validateLoginPayload, validatePasswordChange } = require('../middleware/validate');
+const {
+  validateLoginPayload,
+  validatePasswordChange,
+  validateCredentialsChange
+} = require('../middleware/validate');
 const { formatLocalTimestamp } = require('../db/database');
 
 module.exports = function createAuthRoutes(db) {
@@ -99,6 +103,65 @@ module.exports = function createAuthRoutes(db) {
     return res.json({
       success: true,
       message: 'Administrator password updated successfully.'
+    });
+  });
+
+  router.post('/change-credentials', requireAuth(db), (req, res) => {
+    const parsed = validateCredentialsChange(req.body);
+    if (!parsed.valid) {
+      return res.status(400).json({ success: false, error: parsed.error });
+    }
+
+    const admin = db
+      .prepare('SELECT id, username, password_hash, full_name FROM Admin WHERE id = ?')
+      .get(req.admin.id);
+
+    if (!admin || !verifyPassword(parsed.currentPassword, admin.password_hash)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Current password is incorrect.'
+      });
+    }
+
+    const nextUsername = parsed.newUsername || admin.username;
+    if (nextUsername !== admin.username) {
+      const taken = db
+        .prepare('SELECT id FROM Admin WHERE username = ? AND id != ?')
+        .get(nextUsername, admin.id);
+      if (taken) {
+        return res.status(409).json({
+          success: false,
+          error: `Username '${nextUsername}' is already taken.`
+        });
+      }
+    }
+
+    const nextFullName = parsed.fullName || admin.full_name;
+    const nextHash = parsed.newPassword ? hashPassword(parsed.newPassword) : admin.password_hash;
+
+    db.prepare('UPDATE Admin SET username = ?, full_name = ?, password_hash = ?, updated_at = ? WHERE id = ?').run(
+      nextUsername,
+      nextFullName,
+      nextHash,
+      formatLocalTimestamp(),
+      admin.id
+    );
+
+    const refreshedToken = signToken({
+      adminId: admin.id,
+      username: nextUsername,
+      fullName: nextFullName
+    });
+    setSessionCookie(res, refreshedToken);
+
+    return res.json({
+      success: true,
+      admin: {
+        id: admin.id,
+        username: nextUsername,
+        full_name: nextFullName
+      },
+      message: 'Administrator username & password updated successfully.'
     });
   });
 

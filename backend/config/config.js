@@ -4,7 +4,9 @@ const crypto = require('node:crypto');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const DB_DIR = path.join(ROOT_DIR, 'backend', 'db');
-const DB_PATH = path.join(DB_DIR, 'girlsafe.db');
+const DB_PATH = process.env.DATABASE_PATH
+  ? path.resolve(process.env.DATABASE_PATH)
+  : path.join(DB_DIR, 'girlsafe.db');
 const SECRET_FILE = path.join(DB_DIR, '.session-secret');
 
 function loadOrCreateSessionSecret() {
@@ -35,9 +37,9 @@ module.exports = {
   hardwareApiKey: process.env.HARDWARE_API_KEY || 'girlsafe-esp32-demo-key-2026',
   simulationIntervalMs: 3000,
   defaultSafeZone: {
-    zoneName: 'Bengaluru Girls High School Safe Zone',
+    zoneName: 'Bengaluru Schools & Colleges Safe Zone',
     latitude: 12.9716,
     longitude: 77.5946,
-    radiusMeters: 500
+    radiusMeters: 8000
   }
 };

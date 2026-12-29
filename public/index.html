@@ -228,6 +228,14 @@
           </div>
 
           <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="photoGalleryTitle">Children Photo Space (Click any child card to upload/update photo)</h2>
+              <input type="file" id="quickChildPhotoInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            </div>
+            <div id="childrenPhotoGrid" class="photo-space-grid"></div>
+          </div>
+
+          <div class="card">
             <div class="toolbar-row">
               <input
                 type="text"
@@ -300,6 +308,10 @@
             <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;" data-i18n="mapPickHint">
               Tip: Click anywhere on the GPS Tracker map to prefill coordinates.
             </p>
+            <div class="toolbar-row" style="margin-bottom:12px;">
+              <select id="trackerSchoolJumpSelect" class="form-control karnataka-preset-select" style="max-width:380px;"></select>
+              <a id="trackerOpenGoogleMapsLink" href="https://www.google.com/maps?q=12.9716,77.5946" target="_blank" rel="noopener" class="btn btn-blue btn-sm">&#127757; <span data-i18n="openGoogleMapsBtn">Google Maps</span> &#8599;</a>
+            </div>
 
             <div id="gpsTrackerTelemetryCard" class="tracker-telemetry-card"></div>
 
@@ -556,6 +568,14 @@
           </div>
 
           <div class="card">
+            <div class="card-title-row">
+              <h2 data-i18n="photoGalleryTitle">Children Photo Space (Click any child card to upload/update photo)</h2>
+              <input type="file" id="quickChildPhotoInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            </div>
+            <div id="childrenPhotoGrid" class="photo-space-grid"></div>
+          </div>
+
+          <div class="card">
             <div class="toolbar-row">
               <select id="historyStudentFilter" class="form-control" style="max-width: 240px;">
                 <option value="" data-i18n="allStudentsOption">All Students</option>
@@ -680,18 +700,30 @@
 
             <div class="card">
               <div class="card-title-row">
-                <h2 data-i18n="securitySettingsTitle">Change Administrator Password</h2>
+                <h2 data-i18n="securitySettingsTitle">Change Admin Username &amp; Password</h2>
               </div>
               <form id="changePasswordForm">
-                <div class="form-group">
-                  <label for="currentPasswordInput" data-i18n="currentPassLabel">Current Password</label>
-                  <input type="password" id="currentPasswordInput" class="form-control" required />
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="newUsernameInput" data-i18n="newUsernameLabel">New Admin Username (Optional)</label>
+                    <input type="text" id="newUsernameInput" class="form-control" data-i18n-placeholder="newUsernamePlaceholder" placeholder="Leave blank to keep current username" />
+                  </div>
+                  <div class="form-group">
+                    <label for="adminFullNameInput" data-i18n="adminFullNameLabel">Admin Display Name (Optional)</label>
+                    <input type="text" id="adminFullNameInput" class="form-control" placeholder="School Safety Administrator" />
+                  </div>
                 </div>
-                <div class="form-group">
-                  <label for="newPasswordInput" data-i18n="newPassLabel">New Password (min 8 chars)</label>
-                  <input type="password" id="newPasswordInput" class="form-control" minlength="8" required />
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="currentPasswordInput" data-i18n="currentPassLabel">Current Password (Required)</label>
+                    <input type="password" id="currentPasswordInput" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="newPasswordInput" data-i18n="newPassLabel">New Password (Optional, min 6 chars)</label>
+                    <input type="password" id="newPasswordInput" class="form-control" minlength="6" />
+                  </div>
                 </div>
-                <button type="submit" class="btn btn-primary" data-i18n="updatePassBtn">Update Password</button>
+                <button type="submit" class="btn btn-primary" data-i18n="updatePassBtn">Save Login Credentials</button>
               </form>
             </div>
           </div>
@@ -1087,8 +1119,12 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="docFileInput" data-i18n="docFileLabel">Select File (PDF, PNG, JPG, TXT - max 2MB)</label>
-            <input type="file" id="docFileInput" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required />
+            <label for="docNotesInput" data-i18n="docNotesLabel">Certificate / Document Extra Details &amp; Notes (Optional)</label>
+            <textarea id="docNotesInput" class="form-control" rows="2" data-i18n-placeholder="docNotesPlaceholder" placeholder="Add any extra marks, remarks, registration number, or details..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="docFileInput" data-i18n="docFileLabel">Select File (Any PDF, Image, Word, Excel, TXT up to 10MB - Optional)</label>
+            <input type="file" id="docFileInput" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" />
           </div>
         </div>
         <div class="modal-footer">

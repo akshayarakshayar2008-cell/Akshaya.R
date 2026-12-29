@@ -13,11 +13,11 @@ function validatePhotoData(raw) {
   if (!trimmed) {
     return { valid: true, value: '' };
   }
-  if (trimmed.length > 450000) {
-    return { valid: false, error: 'Student photo is too large (max ~330 KB).' };
+  if (trimmed.length > 5500000) {
+    return { valid: false, error: 'Student photo is too large (max ~4 MB).' };
   }
-  if (!/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
-    return { valid: false, error: 'Student photo must be a valid PNG, JPEG, or WEBP image.' };
+  if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return { valid: false, error: 'Student photo must be a valid PNG, JPEG, WEBP, or GIF image.' };
   }
   return { valid: true, value: trimmed };
 }
@@ -63,59 +63,59 @@ function validateStudentPayload(body) {
   const badges = cleanString(body?.badges);
   const extraInfo = cleanString(body?.extra_info);
 
-  if (institutionName.length > 120) {
-    errors.push('School / College name must be at most 120 characters.');
+  if (institutionName.length > 250) {
+    errors.push('School / College name must be at most 250 characters.');
   }
-  if (bloodGroup.length > 10) {
+  if (bloodGroup.length > 20) {
     errors.push('Blood group is too long.');
   }
-  if (homeAddress.length > 180) {
-    errors.push('Home address must be at most 180 characters.');
+  if (homeAddress.length > 500) {
+    errors.push('Home address must be at most 500 characters.');
   }
-  if (grade.length > 30) {
-    errors.push('Grade must be at most 30 characters.');
+  if (grade.length > 80) {
+    errors.push('Grade must be at most 80 characters.');
   }
-  if (marks.length > 50) {
-    errors.push('Marks must be at most 50 characters.');
+  if (marks.length > 120) {
+    errors.push('Marks must be at most 120 characters.');
   }
-  if (badges.length > 200) {
-    errors.push('Badges must be at most 200 characters.');
+  if (badges.length > 500) {
+    errors.push('Badges must be at most 500 characters.');
   }
-  if (extraInfo.length > 300) {
-    errors.push('Extra information must be at most 300 characters.');
-  }
-
-  if (locationDetails.length > 120) {
-    errors.push('Location details must be at most 120 characters.');
+  if (extraInfo.length > 2000) {
+    errors.push('Extra information must be at most 2000 characters.');
   }
 
-  if (studentName.length < 2 || studentName.length > 100) {
-    errors.push('Student name must be between 2 and 100 characters.');
+  if (locationDetails.length > 300) {
+    errors.push('Location details must be at most 300 characters.');
   }
-  if (!/^[A-Za-z0-9_-]{2,30}$/.test(studentCode)) {
-    errors.push('Student ID must be 2-30 characters (letters, numbers, - or _).');
+
+  if (studentName.length < 2 || studentName.length > 200) {
+    errors.push('Student name must be between 2 and 200 characters.');
   }
-  if (className.length < 1 || className.length > 50) {
-    errors.push('Class must be between 1 and 50 characters.');
+  if (!/^[A-Za-z0-9_-]{2,40}$/.test(studentCode)) {
+    errors.push('Student ID must be 2-40 characters (letters, numbers, - or _).');
   }
-  if (parentName.length < 2 || parentName.length > 100) {
-    errors.push('Parent name (Father or Mother) must be between 2 and 100 characters.');
+  if (className.length < 1 || className.length > 120) {
+    errors.push('Class must be between 1 and 120 characters.');
   }
-  const digitsOnly = phoneNumber.replace(/[\s()-]/g, '');
-  if (!/^\+?[0-9]{10,15}$/.test(digitsOnly)) {
-    errors.push('Parent phone number must contain 10 to 15 digits.');
+  if (parentName.length < 2 || parentName.length > 200) {
+    errors.push('Parent name (Father or Mother) must be between 2 and 200 characters.');
+  }
+  const digitsOnly = phoneNumber.replace(/[^0-9]/g, '');
+  if (digitsOnly.length < 10 || digitsOnly.length > 25) {
+    errors.push('Parent phone number must contain at least 10 digits.');
   }
   if (motherPhone) {
-    const mDigits = motherPhone.replace(/[\s()-]/g, '');
-    if (!/^\+?[0-9]{10,15}$/.test(mDigits)) {
-      errors.push('Mother / Alternate phone number must contain 10 to 15 digits.');
+    const mDigits = motherPhone.replace(/[^0-9]/g, '');
+    if (mDigits.length < 10 || mDigits.length > 25) {
+      errors.push('Mother / Alternate phone number must contain at least 10 digits.');
     }
   }
-  if (parentEmail.length > 120) {
+  if (parentEmail.length > 160) {
     errors.push('Parent email is too long.');
   }
-  if (deviceId.length > 40) {
-    errors.push('Device ID must be at most 40 characters.');
+  if (deviceId.length > 80) {
+    errors.push('Device ID must be at most 80 characters.');
   }
   if (!['ACTIVE', 'INACTIVE'].includes(status)) {
     errors.push('Status must be ACTIVE or INACTIVE.');
@@ -193,26 +193,26 @@ function validateActivityPayload(body) {
   if (!studentId) {
     errors.push('Valid student_id is required.');
   }
-  if (title.length < 2 || title.length > 120) {
-    errors.push('Activity title must be between 2 and 120 characters.');
+  if (title.length < 2 || title.length > 250) {
+    errors.push('Activity title must be between 2 and 250 characters.');
   }
   if (!['SPORTS', 'CULTURAL', 'STEM_TECH', 'NCC_NSS', 'ARTS_DEBATE', 'FIELD_TRIP'].includes(category)) {
     errors.push('Invalid activity category.');
   }
-  if (venueName.length < 2 || venueName.length > 120) {
-    errors.push('Venue / location name must be between 2 and 120 characters.');
+  if (venueName.length < 2 || venueName.length > 250) {
+    errors.push('Venue / location name must be between 2 and 250 characters.');
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(activityDate)) {
     errors.push('Activity date must be in YYYY-MM-DD format.');
   }
-  if (activityTime.length > 20) {
+  if (activityTime.length > 40) {
     errors.push('Activity time is too long.');
   }
-  if (!Number.isFinite(pointsRaw) || pointsRaw < 0 || pointsRaw > 1000) {
-    errors.push('Points must be between 0 and 1000.');
+  if (!Number.isFinite(pointsRaw) || pointsRaw < 0 || pointsRaw > 10000) {
+    errors.push('Points must be between 0 and 10000.');
   }
-  if (achievement.length > 80) {
-    errors.push('Achievement must be at most 80 characters.');
+  if (achievement.length > 250) {
+    errors.push('Achievement must be at most 250 characters.');
   }
   if (!['UPCOMING', 'ONGOING', 'COMPLETED'].includes(status)) {
     errors.push('Activity status must be UPCOMING, ONGOING, or COMPLETED.');
@@ -324,6 +324,33 @@ function validatePasswordChange(body) {
   return { valid: true, currentPassword, newPassword };
 }
 
+function validateCredentialsChange(body) {
+  const currentPassword = typeof body?.current_password === 'string' ? body.current_password : '';
+  const newUsername = cleanString(body?.new_username);
+  const newPassword = typeof body?.new_password === 'string' ? body.new_password : '';
+  const fullName = cleanString(body?.full_name);
+
+  if (!currentPassword) {
+    return { valid: false, error: 'Current password is required.' };
+  }
+  if (!newUsername && !newPassword && !fullName) {
+    return { valid: false, error: 'Enter a new username or a new password to update.' };
+  }
+  if (newUsername && !/^[A-Za-z0-9._@-]{3,40}$/.test(newUsername)) {
+    return {
+      valid: false,
+      error: 'Username must be 3-40 characters (letters, numbers, ., _, -, @).'
+    };
+  }
+  if (newPassword && (newPassword.length < 6 || newPassword.length > 128)) {
+    return { valid: false, error: 'New password must be between 6 and 128 characters.' };
+  }
+  if (fullName && fullName.length > 120) {
+    return { valid: false, error: 'Full name must be at most 120 characters.' };
+  }
+  return { valid: true, currentPassword, newUsername, newPassword, fullName };
+}
+
 function parsePositiveInt(raw) {
   const num = Number(raw);
   return Number.isInteger(num) && num > 0 ? num : null;
@@ -331,11 +358,13 @@ function parsePositiveInt(raw) {
 
 module.exports = {
   cleanString,
+  validatePhotoData,
   validateStudentPayload,
   validateActivityPayload,
   validateCoordinates,
   validateSafeZonePayload,
   validateLoginPayload,
   validatePasswordChange,
+  validateCredentialsChange,
   parsePositiveInt
 };

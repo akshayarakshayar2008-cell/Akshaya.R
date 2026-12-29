@@ -152,6 +152,7 @@ function initDatabase(dbPath = config.dbPath) {
       file_size INTEGER NOT NULL DEFAULT 0,
       issued_by TEXT NOT NULL DEFAULT '',
       issued_date TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       FOREIGN KEY (student_id) REFERENCES Students(id) ON DELETE CASCADE
     );
@@ -224,6 +225,11 @@ function initDatabase(dbPath = config.dbPath) {
     db.exec("ALTER TABLE Locations ADD COLUMN location_details TEXT NOT NULL DEFAULT 'Main Campus Area'");
   }
 
+  const docCols = db.prepare('PRAGMA table_info(Documents)').all().map((c) => c.name);
+  if (!docCols.includes('notes')) {
+    db.exec("ALTER TABLE Documents ADD COLUMN notes TEXT NOT NULL DEFAULT ''");
+  }
+
   seedInitialData(db);
   return db;
 }
@@ -241,11 +247,13 @@ function seedInitialData(db) {
 
   const adminCount = db.prepare('SELECT COUNT(*) AS count FROM Admin').get().count;
   if (adminCount === 0) {
+    const initialUser = (process.env.ADMIN_USERNAME || 'admin').trim() || 'admin';
+    const initialPass = process.env.ADMIN_PASSWORD || 'Girlsafe@2026';
     db.prepare(
       'INSERT INTO Admin (username, password_hash, full_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
     ).run(
-      'admin',
-      hashPassword('Girlsafe@2026'),
+      initialUser,
+      hashPassword(initialPass),
       'School Safety Administrator',
       now,
       now
@@ -281,9 +289,9 @@ function seedInitialData(db) {
       email: 'rao.family@example.com',
       deviceId: 'ESP32-SIM-001',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#f3e8ff', shirtHex: '#7c3aed', hairHex: '#2e1065', skinHex: '#f3c6a5', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9718,
-      lng: 77.5948,
-      details: 'MG Road Campus Gate, Bengaluru, Karnataka'
+      lat: 12.9489,
+      lng: 77.5735,
+      details: 'Bengaluru National High School, Basavanagudi, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-002',
@@ -305,9 +313,9 @@ function seedInitialData(db) {
       email: 'gowda.family@example.com',
       deviceId: 'ESP32-SIM-002',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#fce7f3', shirtHex: '#ec4899', hairHex: '#1e1b4b', skinHex: '#e6b18a', accentHex: '#7c3aed', isGirl: true, hasGlasses: true }),
-      lat: 12.9726,
-      lng: 77.5955,
-      details: 'Cubbon Park Road, Bengaluru, Karnataka'
+      lat: 12.9299,
+      lng: 77.5824,
+      details: 'Karnataka Pre-University College, Jayanagar 4th Block, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-003',
@@ -329,9 +337,9 @@ function seedInitialData(db) {
       email: 'kulkarni.family@example.com',
       deviceId: 'ESP32-SIM-003',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0f2fe', shirtHex: '#0284c7', hairHex: '#1f2937', skinHex: '#ecc09e', accentHex: '#38bdf8', isGirl: false }),
-      lat: 12.9708,
-      lng: 77.5939,
-      details: 'Kasturba Road Sports Ground, Bengaluru, Karnataka'
+      lat: 13.0031,
+      lng: 77.5643,
+      details: 'Vidya Mandir Public School, Malleshwaram 11th Cross, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-004',
@@ -353,9 +361,9 @@ function seedInitialData(db) {
       email: 'shetty.family@example.com',
       deviceId: 'ESP32-SIM-004',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#ede9fe', shirtHex: '#db2777', hairHex: '#312e81', skinHex: '#f1c29f', accentHex: '#38bdf8', isGirl: true, hasGlasses: true, hasRibbon: true }),
-      lat: 12.9721,
-      lng: 77.5932,
-      details: 'Vidhana Soudha Rd Lab, Bengaluru, Karnataka'
+      lat: 12.9629,
+      lng: 77.5968,
+      details: 'St. Aloysius Degree College, Langford Road, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-005',
@@ -377,9 +385,9 @@ function seedInitialData(db) {
       email: 'sharma.family@example.com',
       deviceId: 'ESP32-SIM-005',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#bae6fd', shirtHex: '#6d28d9', hairHex: '#111827', skinHex: '#e9b893', accentHex: '#ec4899', isGirl: false, hasGlasses: true }),
-      lat: 12.9711,
-      lng: 77.5961,
-      details: 'St. Marks Road Gate, Bengaluru, Karnataka'
+      lat: 12.9756,
+      lng: 77.5866,
+      details: 'Visvesvaraya Engineering College, KR Circle, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-006',
@@ -401,9 +409,9 @@ function seedInitialData(db) {
       email: 'nair.family@example.com',
       deviceId: 'ESP32-SIM-006',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#fef3c7', shirtHex: '#9333ea', hairHex: '#1e1b4b', skinHex: '#f2c7a4', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9729,
-      lng: 77.5938,
-      details: 'Chinnaswamy Stadium North Gate, Bengaluru, Karnataka'
+      lat: 12.9784,
+      lng: 77.6408,
+      details: 'National Public School, 12th Main Indiranagar, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-007',
@@ -425,9 +433,9 @@ function seedInitialData(db) {
       email: 'deshmukh.family@example.com',
       deviceId: 'ESP32-SIM-007',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#dcfce7', shirtHex: '#db2777', hairHex: '#27272a', skinHex: '#e2ab83', accentHex: '#0ea5e9', isGirl: true }),
-      lat: 12.9704,
-      lng: 77.5951,
-      details: 'Lavelle Road Study Center, Bengaluru, Karnataka'
+      lat: 12.9879,
+      lng: 77.5882,
+      details: 'Mount Carmel Women\'s College, Palace Road Vasanth Nagar, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-008',
@@ -449,9 +457,9 @@ function seedInitialData(db) {
       email: 'patil.family@example.com',
       deviceId: 'ESP32-SIM-008',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#fae8ff', shirtHex: '#0ea5e9', hairHex: '#18181b', skinHex: '#dca279', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9733,
-      lng: 77.5945,
-      details: 'Queen\'s Road Campus Track, Bengaluru, Karnataka'
+      lat: 12.9815,
+      lng: 77.5991,
+      details: 'Kittur Rani Chennamma Girls High School, Queen\'s Road, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-009',
@@ -473,9 +481,9 @@ function seedInitialData(db) {
       email: 'murthy.family@example.com',
       deviceId: 'ESP32-SIM-009',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0e7ff', shirtHex: '#5b21b6', hairHex: '#1e1b4b', skinHex: '#f0be9a', accentHex: '#f472b6', isGirl: true, hasGlasses: true }),
-      lat: 12.9715,
-      lng: 77.5929,
-      details: 'Cubbon Park Central Library, Bengaluru, Karnataka'
+      lat: 12.9410,
+      lng: 77.5655,
+      details: 'BMS College of Engineering, Bull Temple Road, Bengaluru, Karnataka'
     },
     {
       code: 'GS-2026-010',
@@ -497,9 +505,9 @@ function seedInitialData(db) {
       email: 'khan.family@example.com',
       deviceId: 'ESP32-SIM-010',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#ffe4e6', shirtHex: '#be185d', hairHex: '#1c1917', skinHex: '#f4cbb0', accentHex: '#38bdf8', isGirl: true, hasRibbon: true }),
-      lat: 12.9709,
-      lng: 77.5957,
-      details: 'St. Marks Cathedral Campus Block, Bengaluru, Karnataka'
+      lat: 12.9721,
+      lng: 77.5995,
+      details: 'Bishop Cotton Girls\' School, St. Marks Road, Bengaluru, Karnataka'
     }
   ];
 

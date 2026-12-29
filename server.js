@@ -36,12 +36,25 @@ function createApp(customDbPath) {
             'data:',
             'blob:',
             'https://tile.openstreetmap.org',
-            'https://*.tile.openstreetmap.org'
+            'https://*.tile.openstreetmap.org',
+            'https://*.google.com',
+            'https://mt0.google.com',
+            'https://mt1.google.com',
+            'https://mt2.google.com',
+            'https://mt3.google.com',
+            'https://*.googleapis.com',
+            'https://*.gstatic.com'
           ],
           connectSrc: [
             "'self'",
             'https://tile.openstreetmap.org',
-            'https://*.tile.openstreetmap.org'
+            'https://*.tile.openstreetmap.org',
+            'https://*.google.com',
+            'https://mt0.google.com',
+            'https://mt1.google.com',
+            'https://mt2.google.com',
+            'https://mt3.google.com',
+            'https://*.googleapis.com'
           ],
           fontSrc: ["'self'", 'data:'],
           objectSrc: ["'none'"],
@@ -52,7 +65,7 @@ function createApp(customDbPath) {
     })
   );
 
-  app.use(express.json({ limit: '4mb' }));
+  app.use(express.json({ limit: '25mb' }));
 
   // Serve Leaflet library locally from node_modules so UI works reliably without external JS CDN risk
   const leafletDistPath = path.join(config.rootDir, 'node_modules', 'leaflet', 'dist');

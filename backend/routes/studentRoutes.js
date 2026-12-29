@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const express = require('express');
 const { requireAuth } = require('../middleware/auth');
-const { validateStudentPayload, parsePositiveInt } = require('../middleware/validate');
+const { validateStudentPayload, validatePhotoData, parsePositiveInt } = require('../middleware/validate');
 const { formatLocalTimestamp, runInTransaction } = require('../db/database');
 const { getActiveSafeZone, recordLocationAndEvaluate } = require('../services/safeZoneService');
 const config = require('../config/config');
@@ -307,6 +307,31 @@ module.exports = function createStudentRoutes(db) {
     return res.json({
       success: true,
       student: { ...updated }
+    });
+  });
+
+  router.patch('/:id/photo', (req, res) => {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) {
+      return res.status(400).json({ success: false, error: 'Invalid student ID.' });
+    }
+    const existing = db.prepare('SELECT id, student_name FROM Students WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Student not found.' });
+    }
+    const photoCheck = validatePhotoData(req.body?.photo_data);
+    if (!photoCheck.valid) {
+      return res.status(400).json({ success: false, error: photoCheck.error });
+    }
+    const now = formatLocalTimestamp();
+    db.prepare('UPDATE Students SET photo_data = ?, updated_at = ? WHERE id = ?').run(
+      photoCheck.value,
+      now,
+      id
+    );
+    return res.json({
+      success: true,
+      student: { id, student_name: existing.student_name, photo_data: photoCheck.value }
     });
   });
 
