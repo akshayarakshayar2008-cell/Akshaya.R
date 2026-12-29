@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GIRLSAFE - School Girls Safety Monitoring System</title>
+  <link rel="icon" type="image/svg+xml" href="/images/girlsafe-logo.svg" />
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
@@ -15,7 +16,7 @@
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <div class="logo-badge">GS</div>
+        <img src="/images/girlsafe-logo.svg" alt="GIRLSAFE Logo" class="brand-logo-img" />
         <div>
           <h2 data-i18n="appName">GIRLSAFE</h2>
           <span>School &amp; College Safety</span>
@@ -37,7 +38,11 @@
         </button>
         <button type="button" class="nav-item" data-view="activities">
           <span class="nav-icon">&#127942;</span>
-          <span data-i18n="navActivities">Activities</span>
+          <span data-i18n="navActivities">Activities &amp; Games</span>
+        </button>
+        <button type="button" class="nav-item" data-view="documents">
+          <span class="nav-icon">&#128220;</span>
+          <span data-i18n="navDocuments">Certificates &amp; Docs</span>
         </button>
         <button type="button" class="nav-item" data-view="emergency">
           <span class="nav-icon">&#128680;</span>
@@ -112,6 +117,20 @@
             <div>
               <h1 data-i18n="navDashboard">Dashboard</h1>
               <p data-i18n="appTagline">IoT-Based Real-Time GPS Tracking &amp; Safety Monitoring System for School Girls</p>
+            </div>
+          </div>
+
+          <div class="hero-safety-card">
+            <div class="hero-safety-copy">
+              <h2 data-i18n="heroSafetyTitle">Smart Campus Protection &amp; Live Student Care</h2>
+              <p data-i18n="heroSafetySub">Real-time GPS safety tracking, academic profile, permanent parent QR links, and instant SOS response.</p>
+              <div class="action-group">
+                <button type="button" class="btn btn-pink btn-sm" id="heroOpenStudentsBtn">&#127891; <span data-i18n="navStudents">Students</span> (10+)</button>
+                <button type="button" class="btn btn-sos btn-sm" id="heroOpenEmergencyBtn">&#128680; <span data-i18n="emergencyGuideTitle">Emergency Guide</span></button>
+              </div>
+            </div>
+            <div class="hero-safety-img-wrap">
+              <img src="/images/hero-safety.jpg" alt="GIRLSAFE Campus Safety Illustration" />
             </div>
           </div>
 
@@ -232,6 +251,7 @@
                     <th data-i18n="colStudentName">Student Name</th>
                     <th data-i18n="colGender">Gender</th>
                     <th data-i18n="colClass">Class / Dept</th>
+                    <th data-i18n="colGradeMarks">Grade &amp; Marks</th>
                     <th data-i18n="colParentName">Parent Name</th>
                     <th data-i18n="colParentPhone">Parent Phone Number</th>
                     <th data-i18n="colLocation">Location</th>
@@ -386,13 +406,57 @@
           </div>
 
           <div class="sos-hero-box">
-            <h2 data-i18n="sosCardTitle">Emergency SOS Trigger (Demo)</h2>
-            <p data-i18n="sosCardDesc">Click the SOS Emergency button to generate an instant emergency alert saved to SQLite with date, time, and student location.</p>
-            <div class="toolbar-row" style="justify-content: center;">
-              <select id="sosStudentSelect" class="form-control" style="max-width: 280px;"></select>
-              <button type="button" id="emergencySosTriggerBtn" class="btn btn-sos">
-                &#128680; <span data-i18n="sosBigButton">TRIGGER SOS EMERGENCY</span>
-              </button>
+            <div class="emergency-visual-grid" style="text-align:left; margin-bottom: 16px;">
+              <div class="emergency-picture-box">
+                <img src="/images/emergency-sos.jpg" alt="SOS Emergency Alert Response" />
+              </div>
+              <div>
+                <h2 data-i18n="sosCardTitle">Emergency SOS Trigger (Demo)</h2>
+                <p data-i18n="sosCardDesc">Click the SOS Emergency button to generate an instant emergency alert saved to SQLite with date, time, and student location.</p>
+                <div class="toolbar-row" style="margin-bottom:0;">
+                  <select id="sosStudentSelect" class="form-control" style="max-width: 280px;"></select>
+                  <button type="button" id="emergencySosTriggerBtn" class="btn btn-sos">
+                    &#128680; <span data-i18n="sosBigButton">TRIGGER SOS EMERGENCY</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="border-color: #fda4af; background: #fffafb;">
+            <div class="card-title-row">
+              <div>
+                <h2 style="color:#9f1239;" data-i18n="emergencyGuideTitle">If an Emergency Occurs — Safety &amp; Response Guide</h2>
+                <p style="font-size:0.86rem;color:var(--text-muted);" data-i18n="emergencyGuideSub">Immediate visual action steps for students, parents, and campus staff during an SOS or Safe Zone alert</p>
+              </div>
+            </div>
+            <div class="emergency-picture-box" style="border-color: var(--purple-200); margin-bottom: 14px;">
+              <img src="/images/emergency-guide.jpg" alt="4-Step Emergency Safety Protocol" />
+            </div>
+            <div class="emergency-steps-grid">
+              <div class="emergency-step-card">
+                <h4 data-i18n="emStep1Title">1. Move to a Safe Zone</h4>
+                <p data-i18n="emStep1Desc">Walk quickly to the nearest campus security gate, teacher office, or crowded well-lit public place.</p>
+              </div>
+              <div class="emergency-step-card">
+                <h4 data-i18n="emStep2Title">2. Trigger SOS Alert</h4>
+                <p data-i18n="emStep2Desc">Press the wearable ESP32 SOS button or tap SOS Emergency to immediately alert school &amp; parents.</p>
+              </div>
+              <div class="emergency-step-card">
+                <h4 data-i18n="emStep3Title">3. Share Live GPS Link</h4>
+                <p data-i18n="emStep3Desc">Send the student permanent GPS card link so parents &amp; responders can track exact coordinates.</p>
+              </div>
+              <div class="emergency-step-card">
+                <h4 data-i18n="emStep4Title">4. Call Emergency Help</h4>
+                <p data-i18n="emStep4Desc">Dial Police (112), Women Helpline (181), Childline (1098), or Ambulance (108) without delay.</p>
+              </div>
+            </div>
+            <h3 style="margin-top:16px;color:#9f1239;font-size:1rem;" data-i18n="helplinesTitle">24x7 Emergency Helplines (India)</h3>
+            <div class="helpline-grid">
+              <a href="tel:112" class="helpline-card"><strong>112</strong><span data-i18n="helplinePolice">Emergency / Police</span></a>
+              <a href="tel:181" class="helpline-card"><strong>181</strong><span data-i18n="helplineWomen">Women Helpline</span></a>
+              <a href="tel:1098" class="helpline-card"><strong>1098</strong><span data-i18n="helplineChild">Childline India</span></a>
+              <a href="tel:108" class="helpline-card"><strong>108</strong><span data-i18n="helplineAmbulance">Ambulance / Medical</span></a>
             </div>
           </div>
 
@@ -422,6 +486,60 @@
                   </tr>
                 </thead>
                 <tbody id="alertsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: CERTIFICATES & DOCUMENTS ==================== -->
+        <section id="view-documents" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <h1 data-i18n="documentsTitle">Certificates &amp; Student Documents Vault</h1>
+              <p data-i18n="documentsSubtitle">Separate secure file storage (storage/student_documents) for certificates, ID cards, medical &amp; parent documents</p>
+            </div>
+            <button type="button" id="openAddDocBtn" class="btn btn-primary">
+              + <span data-i18n="addDocumentBtn">Upload Certificate / Doc</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="demo-map-banner" style="margin-bottom: 14px;">
+              <div>
+                <strong data-i18n="storageFolderLabel">Storage Folder:</strong>
+                <code>storage/student_documents/</code>
+              </div>
+              <span class="badge badge-purple" id="docsCountBadge">0</span>
+            </div>
+
+            <div class="toolbar-row">
+              <select id="docStudentFilter" class="form-control" style="max-width: 240px;">
+                <option value="" data-i18n="allStudentsOption">All Students</option>
+              </select>
+              <select id="docTypeFilter" class="form-control" style="max-width: 210px;">
+                <option value="" data-i18n="catAll">All</option>
+                <option value="CERTIFICATE" data-i18n="docTypeCertificate">Certificate</option>
+                <option value="ID_CARD" data-i18n="docTypeIdCard">Student ID Card</option>
+                <option value="MEDICAL" data-i18n="docTypeMedical">Medical Record</option>
+                <option value="PERMISSION_SLIP" data-i18n="docTypePermission">Permission Slip</option>
+                <option value="PARENT_ID" data-i18n="docTypeParentId">Parent ID Proof</option>
+                <option value="OTHER" data-i18n="docTypeOther">Other Document</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStudentName">Student Name</th>
+                    <th data-i18n="docTitleLabel">Certificate / Document Title</th>
+                    <th data-i18n="docTypeLabel">Document Type</th>
+                    <th data-i18n="docIssuedByLabel">Issued By</th>
+                    <th data-i18n="docIssuedDateLabel">Issued Date</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documentsTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -690,6 +808,27 @@
             </div>
           </div>
 
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="studentGradeInput" data-i18n="gradeLabel">Grade</label>
+              <input type="text" id="studentGradeInput" class="form-control" data-i18n-placeholder="gradePlaceholder" placeholder="e.g., A+, A, O (9.4 CGPA)" />
+            </div>
+            <div class="form-group">
+              <label for="studentMarksInput" data-i18n="marksLabel">Marks</label>
+              <input type="text" id="studentMarksInput" class="form-control" data-i18n-placeholder="marksPlaceholder" placeholder="e.g., 564 / 600 (94.0%)" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="studentBadgesInput" data-i18n="badgesLabel">Badges &amp; Achievements</label>
+            <input type="text" id="studentBadgesInput" class="form-control" data-i18n-placeholder="badgesPlaceholder" placeholder="e.g., Safety Star, Science Olympiad Gold, 100% Attendance" />
+          </div>
+
+          <div class="form-group">
+            <label for="studentExtraInfoInput" data-i18n="extraInfoLabel">Extra Information (Medical / Bus / Notes)</label>
+            <input type="text" id="studentExtraInfoInput" class="form-control" data-i18n-placeholder="extraInfoPlaceholder" placeholder="e.g., Bus Route #4, allergies, pickup notes, club role..." />
+          </div>
+
           <div class="form-group">
             <label for="studentHomeAddressInput" data-i18n="homeAddressLabel">Home Address (Karnataka)</label>
             <input type="text" id="studentHomeAddressInput" class="form-control" data-i18n-placeholder="homeAddressPlaceholder" placeholder="e.g., 14th Cross, Malleshwaram, Bengaluru, Karnataka" />
@@ -697,13 +836,29 @@
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="parentNameInput" data-i18n="parentNameLabel">Parent Name</label>
-              <input type="text" id="parentNameInput" class="form-control" required />
+              <label for="fatherNameInput" data-i18n="fatherNameLabel">Father's Name</label>
+              <input type="text" id="fatherNameInput" class="form-control" required />
             </div>
+            <div class="form-group">
+              <label for="motherNameInput" data-i18n="motherNameLabel">Mother's Name</label>
+              <input type="text" id="motherNameInput" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
             <div class="form-group">
               <label for="parentPhoneInput" data-i18n="parentPhoneLabel">Parent Phone Number</label>
               <input type="text" id="parentPhoneInput" class="form-control" placeholder="+91 98450 00000" required />
             </div>
+            <div class="form-group">
+              <label for="motherPhoneInput" data-i18n="motherPhoneLabel">Mother / Alt Phone</label>
+              <input type="text" id="motherPhoneInput" class="form-control" placeholder="+91 98450 00001" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="parentEmailInput" data-i18n="parentEmailLabel">Parent Email (Optional)</label>
+            <input type="email" id="parentEmailInput" class="form-control" placeholder="parent@example.com" />
           </div>
 
           <div class="form-group">
@@ -886,6 +1041,59 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" id="cancelActivityModalBtn" data-i18n="cancelBtn">Cancel</button>
           <button type="submit" class="btn btn-pink" data-i18n="saveActivityBtn">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Certificate / Student Document Modal -->
+  <div id="documentFormModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="addDocumentBtn">Upload Certificate / Doc</h3>
+        <button type="button" class="modal-close" id="closeDocModalBtn">&times;</button>
+      </div>
+      <form id="documentForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="docStudentSelect" data-i18n="locationStudentLabel">Select Student</label>
+            <select id="docStudentSelect" class="form-control" required></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="docTitleInput" data-i18n="docTitleLabel">Certificate / Document Title</label>
+              <input type="text" id="docTitleInput" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="docTypeInput" data-i18n="docTypeLabel">Document Type</label>
+              <select id="docTypeInput" class="form-control">
+                <option value="CERTIFICATE" data-i18n="docTypeCertificate">Certificate</option>
+                <option value="ID_CARD" data-i18n="docTypeIdCard">Student ID Card</option>
+                <option value="MEDICAL" data-i18n="docTypeMedical">Medical Record</option>
+                <option value="PERMISSION_SLIP" data-i18n="docTypePermission">Permission Slip</option>
+                <option value="PARENT_ID" data-i18n="docTypeParentId">Parent ID Proof</option>
+                <option value="OTHER" data-i18n="docTypeOther">Other Document</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="docIssuedByInput" data-i18n="docIssuedByLabel">Issued By (School / Org)</label>
+              <input type="text" id="docIssuedByInput" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="docIssuedDateInput" data-i18n="docIssuedDateLabel">Issued Date</label>
+              <input type="date" id="docIssuedDateInput" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="docFileInput" data-i18n="docFileLabel">Select File (PDF, PNG, JPG, TXT - max 2MB)</label>
+            <input type="file" id="docFileInput" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelDocModalBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveDocBtn">Save Document</button>
         </div>
       </form>
     </div>

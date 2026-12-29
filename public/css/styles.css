@@ -1400,13 +1400,180 @@ tr:hover td {
   border-radius: 999px;
 }
 
+/* ==================== LOGO, PICTURES & EMERGENCY GUIDE ==================== */
+.brand-logo-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(109, 40, 217, 0.25);
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.sidebar-brand .brand-logo-img {
+  width: 44px;
+  height: 44px;
+}
+
+.hero-safety-card {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: center;
+  background: linear-gradient(135deg, #faf5ff 0%, #f0f9ff 55%, #fdf2f8 100%);
+  border: 1.5px solid var(--purple-200);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-safety-copy h2 {
+  font-size: 1.25rem;
+  color: var(--purple-900);
+  margin-bottom: 6px;
+}
+
+.hero-safety-copy p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.hero-safety-img-wrap {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--purple-200);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-safety-img-wrap img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+}
+
+.login-hero-banner {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--purple-200);
+  margin-bottom: 16px;
+}
+
+.login-hero-banner img {
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+  display: block;
+}
+
+.emergency-visual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.emergency-picture-box {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #fecdd3;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.emergency-picture-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.emergency-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.emergency-step-card {
+  background: linear-gradient(135deg, var(--purple-50), var(--pink-50));
+  border: 1px solid var(--purple-200);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.emergency-step-card h4 {
+  color: var(--purple-900);
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.emergency-step-card p {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.helpline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.helpline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff1f2, #fdf2f8);
+  border: 1.5px solid #fda4af;
+  color: #881337;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.helpline-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.helpline-card strong {
+  font-size: 1.25rem;
+  color: #be123c;
+}
+
+.helpline-card span {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.perm-link-url {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--purple-200);
+  background: var(--purple-50);
+  color: var(--purple-900);
+  font-family: monospace;
+  margin: 6px 0;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1120px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dashboard-grid {
+  .dashboard-grid,
+  .hero-safety-card,
+  .emergency-visual-grid {
     grid-template-columns: 1fr;
+  }
+  .helpline-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .settings-grid {
     grid-template-columns: 1fr;
@@ -1443,7 +1610,9 @@ tr:hover td {
   .kpi-grid,
   .form-grid-2,
   .module-grid,
-  .profile-grid {
+  .profile-grid,
+  .emergency-steps-grid,
+  .helpline-grid {
     grid-template-columns: 1fr;
   }
   .demo-gps-pill {

@@ -68,6 +68,16 @@ async function runTests() {
     const leafletCss = await api('/vendor/leaflet/leaflet.css', { noCookie: true });
     assert.equal(leafletCss.status, 200);
 
+    for (const imgPath of [
+      '/images/girlsafe-logo.svg',
+      '/images/hero-safety.jpg',
+      '/images/emergency-sos.jpg',
+      '/images/emergency-guide.jpg'
+    ]) {
+      const imgRes = await api(imgPath, { noCookie: true });
+      assert.equal(imgRes.status, 200, `Missing static asset: ${imgPath}`);
+    }
+
     console.log('3. Checking Admin login & invalid login...');
     const badLogin = await api('/api/auth/login', {
       method: 'POST',
@@ -90,8 +100,8 @@ async function runTests() {
     console.log('4. Checking Dashboard metrics...');
     const dashRes = await api('/api/dashboard/summary');
     assert.equal(dashRes.status, 200);
-    assert.equal(dashRes.json.metrics.totalStudents, 5);
-    assert.equal(dashRes.json.metrics.activeStudents, 5);
+    assert.equal(dashRes.json.metrics.totalStudents, 10);
+    assert.equal(dashRes.json.metrics.activeStudents, 10);
     assert.equal(dashRes.json.hardware.hardwareConnected, false);
 
     console.log('5. Checking Student CRUD and validation...');
@@ -130,6 +140,10 @@ async function runTests() {
         class_name: 'B.Sc CS - 1st Year',
         gender: 'Girl',
         institution_level: 'College',
+        grade: 'A+',
+        marks: '575 / 600 (95.8%)',
+        badges: 'Safety Star, Robotics Lead',
+        extra_info: 'Bus Route #3 • Robotics Lead',
         parent_name: 'Mohan Bhat',
         phone_number: '+91 98450 99887',
         device_id: 'ESP32-TEST-099',
@@ -143,12 +157,37 @@ async function runTests() {
     assert.equal(addStu.status, 201);
     assert.equal(addStu.json.student.photo_data, samplePng);
     assert.equal(addStu.json.student.institution_level, 'College');
+    assert.equal(addStu.json.student.grade, 'A+');
+    assert.equal(addStu.json.student.marks, '575 / 600 (95.8%)');
+    assert.equal(addStu.json.student.badges, 'Safety Star, Robotics Lead');
+    assert.equal(addStu.json.student.extra_info, 'Bus Route #3 • Robotics Lead');
     const createdId = addStu.json.student.id;
 
     const getStu = await api(`/api/students/${createdId}`);
     assert.equal(getStu.status, 200);
     assert.equal(getStu.json.student.student_name, 'Pooja Bhat');
+    assert.equal(getStu.json.student.grade, 'A+');
     assert.equal(getStu.json.locations[0].location_details, 'College Innovation Block');
+
+    const qrRes = await api(`/api/public/qr/${createdId}`);
+    assert.equal(qrRes.status, 200);
+    assert(qrRes.json.permanentUrl.includes('/p/'));
+    const permToken = qrRes.json.permanentUrl.split('/p/')[1];
+
+    const permRedirect = await api(`/p/${permToken}`, { noCookie: true });
+    assert.equal(permRedirect.status, 302);
+    assert.equal(permRedirect.headers.get('location'), `/scan.html?token=${permToken}`);
+
+    const publicScan = await api(`/api/public/scan/${permToken}`, { noCookie: true });
+    assert.equal(publicScan.status, 200);
+    assert.equal(publicScan.json.student.grade, 'A+');
+    assert.equal(publicScan.json.student.marks, '575 / 600 (95.8%)');
+    assert.equal(publicScan.json.student.badges, 'Safety Star, Robotics Lead');
+    assert.equal(publicScan.json.student.extra_info, 'Bus Route #3 • Robotics Lead');
+
+    const docsRes = await api('/api/documents');
+    assert.equal(docsRes.status, 200);
+    assert(docsRes.json.documents.length >= 10, 'Expected at least 10 seeded certificates');
 
     const editStu = await api(`/api/students/${createdId}`, {
       method: 'PUT',
@@ -158,6 +197,9 @@ async function runTests() {
         class_name: 'Class 10 - A',
         gender: 'Boy',
         institution_level: 'School',
+        grade: 'O (9.5 CGPA)',
+        marks: '950 / 1000 (95.0%)',
+        extra_info: 'NCC Cadet • Updated Note',
         parent_name: 'Mohan Bhat',
         phone_number: '+91 98450 99887',
         device_id: 'ESP32-TEST-099',
@@ -167,6 +209,7 @@ async function runTests() {
     assert.equal(editStu.status, 200);
     assert.equal(editStu.json.student.student_name, 'Arjun Bhat');
     assert.equal(editStu.json.student.gender, 'Boy');
+    assert.equal(editStu.json.student.grade, 'O (9.5 CGPA)');
     assert.equal(editStu.json.student.photo_data, samplePng);
 
     console.log('5b. Checking manual Add Location with Location Details & Activities...');

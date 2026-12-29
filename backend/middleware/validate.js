@@ -27,8 +27,15 @@ function validateStudentPayload(body) {
   const studentName = cleanString(body?.student_name);
   const studentCode = cleanString(body?.student_code).toUpperCase();
   const className = cleanString(body?.class_name);
-  const parentName = cleanString(body?.parent_name);
+  const fatherName = cleanString(body?.father_name);
+  const motherName = cleanString(body?.mother_name);
+  const rawParentName = cleanString(body?.parent_name);
+  const parentName =
+    rawParentName ||
+    [fatherName, motherName].filter(Boolean).join(' & ');
   const phoneNumber = cleanString(body?.phone_number);
+  const motherPhone = cleanString(body?.mother_phone);
+  const parentEmail = cleanString(body?.email);
   const deviceId = cleanString(body?.device_id);
   const genderRaw = cleanString(body?.gender || 'Girl');
   const institutionRaw = cleanString(body?.institution_level || 'School');
@@ -51,6 +58,10 @@ function validateStudentPayload(body) {
   const institutionName = cleanString(body?.institution_name);
   const bloodGroup = cleanString(body?.blood_group).toUpperCase();
   const homeAddress = cleanString(body?.home_address);
+  const grade = cleanString(body?.grade);
+  const marks = cleanString(body?.marks);
+  const badges = cleanString(body?.badges);
+  const extraInfo = cleanString(body?.extra_info);
 
   if (institutionName.length > 120) {
     errors.push('School / College name must be at most 120 characters.');
@@ -60,6 +71,18 @@ function validateStudentPayload(body) {
   }
   if (homeAddress.length > 180) {
     errors.push('Home address must be at most 180 characters.');
+  }
+  if (grade.length > 30) {
+    errors.push('Grade must be at most 30 characters.');
+  }
+  if (marks.length > 50) {
+    errors.push('Marks must be at most 50 characters.');
+  }
+  if (badges.length > 200) {
+    errors.push('Badges must be at most 200 characters.');
+  }
+  if (extraInfo.length > 300) {
+    errors.push('Extra information must be at most 300 characters.');
   }
 
   if (locationDetails.length > 120) {
@@ -76,11 +99,20 @@ function validateStudentPayload(body) {
     errors.push('Class must be between 1 and 50 characters.');
   }
   if (parentName.length < 2 || parentName.length > 100) {
-    errors.push('Parent name must be between 2 and 100 characters.');
+    errors.push('Parent name (Father or Mother) must be between 2 and 100 characters.');
   }
   const digitsOnly = phoneNumber.replace(/[\s()-]/g, '');
   if (!/^\+?[0-9]{10,15}$/.test(digitsOnly)) {
     errors.push('Parent phone number must contain 10 to 15 digits.');
+  }
+  if (motherPhone) {
+    const mDigits = motherPhone.replace(/[\s()-]/g, '');
+    if (!/^\+?[0-9]{10,15}$/.test(mDigits)) {
+      errors.push('Mother / Alternate phone number must contain 10 to 15 digits.');
+    }
+  }
+  if (parentEmail.length > 120) {
+    errors.push('Parent email is too long.');
   }
   if (deviceId.length > 40) {
     errors.push('Device ID must be at most 40 characters.');
@@ -125,8 +157,16 @@ function validateStudentPayload(body) {
       institution_name: institutionName,
       blood_group: bloodGroup,
       home_address: homeAddress,
+      grade,
+      marks,
+      badges,
+      extra_info: extraInfo,
       parent_name: parentName,
+      father_name: fatherName || parentName,
+      mother_name: motherName,
       phone_number: phoneNumber,
+      mother_phone: motherPhone,
+      email: parentEmail,
       device_id: deviceId,
       photo_data: photoCheck.value,
       photo_provided: body?.photo_data !== undefined,

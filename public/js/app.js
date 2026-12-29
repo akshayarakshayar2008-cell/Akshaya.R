@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hardware: null,
     alerts: [],
     history: [],
+    documents: [],
     activities: [],
     activitySummary: { totalActivities: 0, upcomingCount: 0, ongoingCount: 0, completedCount: 0, totalPoints: 0 },
     activityLeaderboard: [],
@@ -31,21 +32,23 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const KARNATAKA_LOCATIONS = [
-    { name: 'MG Road / Cubbon Park Campus, Bengaluru, Karnataka', lat: 12.9716, lng: 77.5946 },
+    { name: 'Bengaluru National High School — MG Road Campus Gate, Bengaluru, Karnataka', lat: 12.9718, lng: 77.5948 },
+    { name: 'Karnataka Pre-University College — Cubbon Park Road, Bengaluru, Karnataka', lat: 12.9726, lng: 77.5955 },
+    { name: 'Vidya Mandir Public School — Kasturba Road, Bengaluru, Karnataka', lat: 12.9708, lng: 77.5939 },
+    { name: 'St. Aloysius Degree College — Vidhana Soudha Rd, Bengaluru, Karnataka', lat: 12.9721, lng: 77.5932 },
+    { name: 'Visvesvaraya Engineering College — St. Marks Road Gate, Bengaluru, Karnataka', lat: 12.9711, lng: 77.5961 },
+    { name: 'National Public School — Indiranagar / Chinnaswamy Gate, Bengaluru, Karnataka', lat: 12.9729, lng: 77.5938 },
+    { name: 'Mount Carmel Women\'s College — Lavelle Road / Vasanth Nagar, Bengaluru, Karnataka', lat: 12.9704, lng: 77.5951 },
+    { name: 'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka', lat: 12.9733, lng: 77.5945 },
+    { name: 'BMS College of Engineering — Cubbon Park / Basavanagudi, Bengaluru, Karnataka', lat: 12.9715, lng: 77.5929 },
+    { name: 'Bishop Cotton Girls\' School — St. Marks Cathedral Block, Bengaluru, Karnataka', lat: 12.9709, lng: 77.5957 },
     { name: 'Malleshwaram 8th Cross, Bengaluru, Karnataka', lat: 13.0031, lng: 77.5643 },
     { name: 'Jayanagar 4th Block, Bengaluru, Karnataka', lat: 12.9299, lng: 77.5824 },
-    { name: 'Indiranagar 100ft Road, Bengaluru, Karnataka', lat: 12.9784, lng: 77.6408 },
-    { name: 'Yelahanka New Town, Bengaluru, Karnataka', lat: 13.1007, lng: 77.5963 },
     { name: 'Manasagangotri Campus, Mysuru, Karnataka', lat: 12.3133, lng: 76.6203 },
     { name: 'Hampankatta / Light House Hill, Mangaluru, Karnataka', lat: 12.8698, lng: 74.8430 },
     { name: 'Vidyanagar Campus, Hubballi, Karnataka', lat: 15.3647, lng: 75.1240 },
-    { name: 'Jubilee Circle / University Rd, Dharwad, Karnataka', lat: 15.4589, lng: 75.0078 },
     { name: 'Tilakwadi / Rani Channamma Rd, Belagavi, Karnataka', lat: 15.8397, lng: 74.5042 },
-    { name: 'Kuvempu Nagar, Shivamogga, Karnataka', lat: 13.9299, lng: 75.5681 },
-    { name: 'B.H. Road Campus, Tumakuru, Karnataka', lat: 13.3379, lng: 77.1173 },
-    { name: 'Manipal / Tiger Circle, Udupi, Karnataka', lat: 13.3525, lng: 74.7928 },
-    { name: 'Sedam Road, Kalaburagi, Karnataka', lat: 17.3297, lng: 76.8343 },
-    { name: 'MCC B Block, Davanagere, Karnataka', lat: 14.4644, lng: 75.9218 }
+    { name: 'Manipal / Tiger Circle, Udupi, Karnataka', lat: 13.3525, lng: 74.7928 }
   ];
 
   function populateKarnatakaLocationSelects() {
@@ -77,6 +80,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4500);
   }
 
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    return Promise.resolve();
+  }
+
   function alertStatusLabel(status) {
     if (status === 'ACTIVE') return i18n.t('alertStatusActive');
     if (status === 'ACKNOWLEDGED') return i18n.t('alertStatusAcknowledged');
@@ -99,6 +117,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return `<span class="badge badge-safe">${esc(i18n.t('insideSafeZone'))}</span>`;
     }
     return `<span class="badge badge-warning">${esc(i18n.t('outsideSafeZone'))}</span>`;
+  }
+
+  function renderBadgesHtml(badgesStr) {
+    if (!badgesStr || typeof badgesStr !== 'string') return '';
+    return badgesStr
+      .split(',')
+      .map((b) => b.trim())
+      .filter(Boolean)
+      .map((b) => `<span class="badge badge-pink" style="margin:2px 2px 0 0;">&#127941; ${esc(b)}</span>`)
+      .join('');
   }
 
   function formatAlertMessage(alert) {
@@ -161,6 +189,8 @@ document.addEventListener('DOMContentLoaded', () => {
       renderGpsTrackerTelemetryCard();
     } else if (viewName === 'activities') {
       loadActivities();
+    } else if (viewName === 'documents') {
+      loadDocuments();
     } else if (viewName === 'safezone') {
       ensureMap('safezone', 'safeZoneMap');
       setTimeout(() => maps.safezone.map && maps.safezone.map.invalidateSize(), 60);
@@ -191,6 +221,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('dashOpenActivitiesBtn').addEventListener('click', () => {
     switchView('activities');
+  });
+
+  document.getElementById('heroOpenStudentsBtn')?.addEventListener('click', () => {
+    switchView('students');
+  });
+
+  document.getElementById('heroOpenEmergencyBtn')?.addEventListener('click', () => {
+    switchView('emergency');
   });
 
   // ==================== NOTIFICATION DRAWER ====================
@@ -357,9 +395,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     for (const s of state.trackedStudents) {
       if (!s.location) continue;
+      const latNum = Number(s.location.latitude);
+      const lngNum = Number(s.location.longitude);
+      if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) continue;
       activeIds.add(s.id);
 
-      const latLng = [s.location.latitude, s.location.longitude];
+      const latLng = [latNum, lngNum];
       const hasSos = s.activeAlert && s.activeAlert.alert_type === 'SOS_EMERGENCY';
       const isOutside = s.location.inside_safe_zone === 0;
       const pinClass = hasSos ? 'pin-sos' : isOutside ? 'pin-outside' : 'pin-safe';
@@ -390,8 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ${zoneBadgeHtml(s.location.inside_safe_zone === 1)}
           </div>
           <small><strong>${esc(s.location.location_details || 'Karnataka, India')}</strong></small><br/>
-          <small>${esc(i18n.t('colLatitude'))}: ${s.location.latitude.toFixed(6)}</small><br/>
-          <small>${esc(i18n.t('colLongitude'))}: ${s.location.longitude.toFixed(6)}</small><br/>
+          <small>${esc(i18n.t('colLatitude'))}: ${latNum.toFixed(6)}</small><br/>
+          <small>${esc(i18n.t('colLongitude'))}: ${lngNum.toFixed(6)}</small><br/>
           <small>${esc(i18n.t('distanceFromCenter'))}: ${s.location.distance_meters ?? 0} ${esc(i18n.t('metersUnit'))}</small>
         </div>
       `;
@@ -565,6 +606,66 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHardwarePanel();
   }
 
+  function docTypeLabel(type) {
+    const map = {
+      CERTIFICATE: i18n.t('docTypeCertificate'),
+      ID_CARD: i18n.t('docTypeIdCard'),
+      MEDICAL: i18n.t('docTypeMedical'),
+      PERMISSION_SLIP: i18n.t('docTypePermission'),
+      PARENT_ID: i18n.t('docTypeParentId'),
+      OTHER: i18n.t('docTypeOther')
+    };
+    return map[type] || type;
+  }
+
+  async function loadDocuments() {
+    const studentId = document.getElementById('docStudentFilter')?.value || '';
+    const docType = document.getElementById('docTypeFilter')?.value || '';
+    const params = new URLSearchParams();
+    if (studentId) params.set('studentId', studentId);
+    if (docType) params.set('docType', docType);
+
+    const res = await api.request(`/api/documents?${params.toString()}`);
+    state.documents = res.documents || [];
+    renderDocumentsTable();
+  }
+
+  function renderDocumentsTable() {
+    const tbody = document.getElementById('documentsTableBody');
+    const badge = document.getElementById('docsCountBadge');
+    if (badge) badge.textContent = state.documents.length;
+    if (!tbody) return;
+
+    if (state.documents.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">${esc(i18n.t('noDocumentsFound'))}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = state.documents
+      .map((d) => {
+        const sizeKb = Math.max(1, Math.round((d.file_size || 0) / 1024));
+        return `
+          <tr>
+            <td><strong>${esc(d.student_name)}</strong><br/><small>${esc(d.student_code)}</small></td>
+            <td>
+              <strong>${esc(d.title)}</strong><br/>
+              <small style="color:var(--text-muted);">${esc(d.file_name)} (${sizeKb} KB)</small>
+            </td>
+            <td><span class="badge badge-purple">${esc(docTypeLabel(d.doc_type))}</span></td>
+            <td>${esc(d.issued_by || '--')}</td>
+            <td>${esc(d.issued_date || '--')}</td>
+            <td>
+              <div class="action-group">
+                <a href="/api/documents/${d.id}/download" target="_blank" rel="noopener" class="btn btn-blue btn-sm">${esc(i18n.t('downloadBtn'))}</a>
+                <button type="button" class="btn btn-danger-outline btn-sm doc-del-btn" data-id="${d.id}">${esc(i18n.t('deleteBtn'))}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
   // ==================== RENDERING ====================
   function updateAlertBadges(activeCount) {
     const sideBadge = document.getElementById('sidebarAlertBadge');
@@ -601,12 +702,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const histSel = document.getElementById('historyStudentFilter');
     const locSel = document.getElementById('locationStudentSelect');
     const actSel = document.getElementById('activityStudentSelect');
+    const docSel = document.getElementById('docStudentSelect');
+    const docFilterSel = document.getElementById('docStudentFilter');
 
     const prevSim = simSel.value || (state.selectedStudentId ? String(state.selectedStudentId) : '');
     const prevSos = sosSel.value;
     const prevHist = histSel.value;
     const prevLoc = locSel ? locSel.value : '';
     const prevAct = actSel ? actSel.value : '';
+    const prevDoc = docSel ? docSel.value : '';
+    const prevDocFilter = docFilterSel ? docFilterSel.value : '';
 
     const optionsHtml = activeStudents
       .map(
@@ -623,11 +728,14 @@ document.addEventListener('DOMContentLoaded', () => {
         .join('') || '<option value="">--</option>';
     if (locSel) locSel.innerHTML = allOptionsHtml;
     if (actSel) actSel.innerHTML = allOptionsHtml;
-    histSel.innerHTML =
+    if (docSel) docSel.innerHTML = allOptionsHtml;
+    const allFilterHtml =
       `<option value="">${esc(i18n.t('allStudentsOption'))}</option>` +
       state.students
         .map((s) => `<option value="${s.id}">${esc(s.student_name)} (${esc(s.student_code)})</option>`)
         .join('');
+    histSel.innerHTML = allFilterHtml;
+    if (docFilterSel) docFilterSel.innerHTML = allFilterHtml;
 
     if (prevSim && activeStudents.some((s) => String(s.id) === prevSim)) {
       simSel.value = prevSim;
@@ -640,6 +748,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (actSel && prevAct && state.students.some((s) => String(s.id) === prevAct)) {
       actSel.value = prevAct;
+    }
+    if (docSel && prevDoc && state.students.some((s) => String(s.id) === prevDoc)) {
+      docSel.value = prevDoc;
+    }
+    if (docFilterSel && prevDocFilter) {
+      docFilterSel.value = prevDocFilter;
     }
     if (prevHist) {
       histSel.value = prevHist;
@@ -709,7 +823,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderStudentsTable() {
     const tbody = document.getElementById('studentsTableBody');
     if (state.students.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--text-muted);">${esc(i18n.t('noStudentsFound'))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);">${esc(i18n.t('noStudentsFound'))}</td></tr>`;
       return;
     }
 
@@ -725,6 +839,9 @@ document.addEventListener('DOMContentLoaded', () => {
           s.status === 'ACTIVE'
             ? `<span class="badge badge-blue">${esc(i18n.t('statusActive'))}</span>`
             : `<span class="badge badge-pink">${esc(i18n.t('statusInactive'))}</span>`;
+        const permUrl = s.scan_token
+          ? `${window.location.origin}/p/${encodeURIComponent(s.scan_token)}`
+          : '';
 
         return `
           <tr>
@@ -736,13 +853,25 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div><strong>${esc(s.student_name)}</strong></div>
                   <span class="badge badge-purple">${esc(institutionLabel(s.institution_level))}</span>
                   ${s.institution_name ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${esc(s.institution_name)}</div>` : ''}
+                  ${s.extra_info ? `<div style="font-size:0.73rem;color:var(--purple-800);margin-top:2px;max-width:240px;">${esc(s.extra_info)}</div>` : ''}
                 </div>
               </div>
             </td>
             <td>${esc(genderLabel(s.gender))}</td>
             <td>${esc(s.class_name)}</td>
-            <td>${esc(s.parent_name)}</td>
-            <td>${esc(s.phone_number)}</td>
+            <td>
+              ${s.grade ? `<span class="badge badge-safe">${esc(s.grade)}</span>` : '<span style="color:var(--text-muted);">--</span>'}
+              ${s.marks ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;font-weight:600;">${esc(s.marks)}</div>` : ''}
+              ${s.badges ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:2px;">${renderBadgesHtml(s.badges)}</div>` : ''}
+            </td>
+            <td>
+              <div><strong>${esc(s.father_name || s.parent_name)}</strong></div>
+              ${s.mother_name ? `<small style="color:var(--text-muted);">${esc(s.mother_name)}</small>` : ''}
+            </td>
+            <td>
+              <div>${esc(s.phone_number)}</div>
+              ${s.mother_phone ? `<small style="color:var(--text-muted);">${esc(s.mother_phone)}</small>` : ''}
+            </td>
             <td>
               <div style="font-size:0.82rem;font-weight:600;color:var(--purple-900);">${esc(locDetails || '--')}</div>
               <small style="color:var(--text-muted);">${esc(locText)}</small>
@@ -753,6 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="action-group">
                 <button type="button" class="btn btn-outline btn-sm stu-view-btn" data-id="${s.id}">${esc(i18n.t('viewBtn'))}</button>
                 <button type="button" class="btn btn-blue btn-sm stu-locate-btn" data-id="${s.id}">${esc(i18n.t('locateBtn'))}</button>
+                ${permUrl ? `<button type="button" class="btn btn-pink btn-sm stu-link-btn" data-url="${esc(permUrl)}">&#128279; ${esc(i18n.t('permLinkBtn'))}</button>` : ''}
                 <button type="button" class="btn btn-outline btn-sm stu-edit-btn" data-id="${s.id}">${esc(i18n.t('editBtn'))}</button>
                 <button type="button" class="btn btn-danger-outline btn-sm stu-del-btn" data-id="${s.id}">${esc(i18n.t('deleteBtn'))}</button>
               </div>
@@ -1135,6 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLiveTelemetryTable();
     renderActivitiesSection();
     renderDashboardActivities();
+    renderDocumentsTable();
     renderHardwarePanel();
     renderAllMaps();
 
@@ -1319,9 +1450,19 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'School';
     document.getElementById('studentInstitutionNameInput').value = student ? student.institution_name || '' : '';
     document.getElementById('studentBloodGroupInput').value = student ? student.blood_group || '' : '';
+    document.getElementById('studentGradeInput').value = student ? student.grade || '' : '';
+    document.getElementById('studentMarksInput').value = student ? student.marks || '' : '';
+    document.getElementById('studentBadgesInput').value = student ? student.badges || '' : '';
+    document.getElementById('studentExtraInfoInput').value = student ? student.extra_info || '' : '';
     document.getElementById('studentHomeAddressInput').value = student ? student.home_address || '' : '';
-    document.getElementById('parentNameInput').value = student ? student.parent_name : '';
+    document.getElementById('studentKarnatakaSelect').value = '';
+    document.getElementById('fatherNameInput').value = student
+      ? student.father_name || student.parent_name || ''
+      : '';
+    document.getElementById('motherNameInput').value = student ? student.mother_name || '' : '';
     document.getElementById('parentPhoneInput').value = student ? student.phone_number : '';
+    document.getElementById('motherPhoneInput').value = student ? student.mother_phone || '' : '';
+    document.getElementById('parentEmailInput').value = student ? student.email || '' : '';
     document.getElementById('deviceIdInput').value = student ? student.device_id : '';
     document.getElementById('studentStatusInput').value = student ? student.status : 'ACTIVE';
     document.getElementById('studentLatInput').value =
@@ -1416,9 +1557,16 @@ document.addEventListener('DOMContentLoaded', () => {
       institution_level: document.getElementById('studentInstitutionInput').value,
       institution_name: document.getElementById('studentInstitutionNameInput').value.trim(),
       blood_group: document.getElementById('studentBloodGroupInput').value.trim(),
+      grade: document.getElementById('studentGradeInput').value.trim(),
+      marks: document.getElementById('studentMarksInput').value.trim(),
+      badges: document.getElementById('studentBadgesInput').value.trim(),
+      extra_info: document.getElementById('studentExtraInfoInput').value.trim(),
       home_address: document.getElementById('studentHomeAddressInput').value.trim(),
-      parent_name: document.getElementById('parentNameInput').value.trim(),
+      father_name: document.getElementById('fatherNameInput').value.trim(),
+      mother_name: document.getElementById('motherNameInput').value.trim(),
       phone_number: document.getElementById('parentPhoneInput').value.trim(),
+      mother_phone: document.getElementById('motherPhoneInput').value.trim(),
+      email: document.getElementById('parentEmailInput').value.trim(),
       device_id: document.getElementById('deviceIdInput').value.trim(),
       photo_data: document.getElementById('studentPhotoDataInput').value || '',
       location_details: document.getElementById('studentLocationDetailsInput').value.trim(),
@@ -1515,6 +1663,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const s = res.student;
       const latest = res.locations && res.locations[0] ? res.locations[0] : null;
       const activities = res.activities || [];
+      const documents = res.documents || [];
       const body = document.getElementById('studentViewBody');
 
       const activitiesHtml =
@@ -1527,6 +1676,16 @@ document.addEventListener('DOMContentLoaded', () => {
               .join('')
           : `<small style="color:var(--text-muted);">${esc(i18n.t('noActivitiesFound'))}</small>`;
 
+      const docsHtml =
+        documents.length > 0
+          ? documents
+              .map(
+                (d) =>
+                  `<a href="/api/documents/${d.id}/download" target="_blank" rel="noopener" class="badge badge-purple" style="margin:2px;">&#128220; ${esc(d.title)}</a>`
+              )
+              .join('')
+          : `<small style="color:var(--text-muted);">${esc(i18n.t('noDocumentsFound'))}</small>`;
+
       body.innerHTML = `
         <div class="profile-header-photo">
           ${renderAvatarHtml(s, 'lg')}
@@ -1535,6 +1694,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <span class="badge badge-purple">${esc(s.student_code)}</span>
               <span class="badge badge-blue">${esc(genderLabel(s.gender))} &bull; ${esc(institutionLabel(s.institution_level))}</span>
+              ${s.grade ? `<span class="badge badge-safe">${esc(i18n.t('gradeLabel'))}: ${esc(s.grade)}</span>` : ''}
               ${s.blood_group ? `<span class="badge badge-pink">${esc(s.blood_group)}</span>` : ''}
             </div>
             ${s.institution_name ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;font-weight:600;">&#127979; ${esc(s.institution_name)}</div>` : ''}
@@ -1545,25 +1705,38 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="profile-field"><small>${esc(i18n.t('studentIdLabel'))}</small><strong>${esc(s.student_code)}</strong></div>
           <div class="profile-field"><small>${esc(i18n.t('institutionNameLabel'))}</small><strong>${esc(s.institution_name || '--')}</strong></div>
           <div class="profile-field"><small>${esc(i18n.t('classLabel'))}</small><strong>${esc(s.class_name)}</strong></div>
-          <div class="profile-field"><small>${esc(i18n.t('parentNameLabel'))}</small><strong>${esc(s.parent_name)}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('gradeLabel'))}</small><strong>${esc(s.grade || '--')}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('marksLabel'))}</small><strong>${esc(s.marks || '--')}</strong></div>
+          <div class="profile-field" style="grid-column:1 / -1;"><small>${esc(i18n.t('badgesLabel'))}</small><div>${s.badges ? renderBadgesHtml(s.badges) : '--'}</div></div>
+          <div class="profile-field" style="grid-column:1 / -1;"><small>${esc(i18n.t('extraInfoLabel'))}</small><strong>${esc(s.extra_info || '--')}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('fatherNameLabel'))}</small><strong>${esc(s.father_name || s.parent_name || '--')}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('motherNameLabel'))}</small><strong>${esc(s.mother_name || '--')}</strong></div>
           <div class="profile-field"><small>${esc(i18n.t('parentPhoneLabel'))}</small><strong>${esc(s.phone_number)}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('motherPhoneLabel'))}</small><strong>${esc(s.mother_phone || '--')}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('parentEmailLabel'))}</small><strong>${esc(s.email || '--')}</strong></div>
           <div class="profile-field"><small>${esc(i18n.t('bloodGroupLabel'))}</small><strong>${esc(s.blood_group || '--')}</strong></div>
-          <div class="profile-field"><small>${esc(i18n.t('colZoneStatus'))}</small>${latest ? zoneBadgeHtml(latest.inside_safe_zone === 1) : '--'}</div>
           <div class="profile-field" style="grid-column:1 / -1;"><small>${esc(i18n.t('homeAddressLabel'))}</small><strong>${esc(s.home_address || '--')}</strong></div>
           <div class="profile-field"><small>${esc(i18n.t('deviceIdLabel'))}</small><strong>${esc(s.device_id || '--')}</strong></div>
-          <div class="profile-field"><small>${esc(i18n.t('statusLabel'))}</small><strong>${esc(s.status)}</strong></div>
+          <div class="profile-field"><small>${esc(i18n.t('colZoneStatus'))}</small>${latest ? zoneBadgeHtml(latest.inside_safe_zone === 1) : '--'}</div>
         </div>
         <div style="margin-bottom: 12px;">
           <strong style="display:block;margin-bottom:6px;">${esc(i18n.t('latestCoordinatesLabel'))}</strong>
           ${
             latest
-              ? `<div class="badge badge-blue">${esc(latest.location_details || '')} &bull; ${latest.latitude.toFixed(6)}, ${latest.longitude.toFixed(6)} (${esc(latest.recorded_at)})</div>`
+              ? `<div class="badge badge-blue">${esc(latest.location_details || '')} &bull; ${Number(latest.latitude).toFixed(6)}, ${Number(latest.longitude).toFixed(6)} (${esc(latest.recorded_at)})</div>`
               : '<span>--</span>'
           }
         </div>
-        <div style="margin-bottom: 14px;">
+        <div style="margin-bottom: 12px;">
           <strong style="display:block;margin-bottom:6px;">${esc(i18n.t('studentActivitiesLabel'))}</strong>
           <div>${activitiesHtml}</div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <strong style="display:block;margin-bottom:6px;">${esc(i18n.t('navDocuments'))}</strong>
+          <div>${docsHtml}</div>
+        </div>
+        <div id="studentQrBox" class="photo-upload-row" style="margin-bottom:14px;">
+          <div style="color:var(--text-muted);font-size:0.84rem;">Loading QR...</div>
         </div>
         <div class="action-group">
           <button type="button" class="btn btn-primary btn-sm profile-add-loc-btn" data-id="${s.id}">
@@ -1582,6 +1755,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
       viewModal.classList.remove('hidden');
+
+      api.request(`/api/public/qr/${s.id}`).then((qrRes) => {
+        const qrBox = document.getElementById('studentQrBox');
+        if (!qrBox) return;
+        const permUrl = qrRes.permanentUrl || qrRes.scanUrl;
+        qrBox.innerHTML = `
+          <img src="${esc(qrRes.qrDataUrl)}" alt="Parent QR Code" style="width:104px;height:104px;border-radius:10px;border:1px solid var(--purple-200);" />
+          <div class="photo-upload-controls" style="flex:1;min-width:200px;">
+            <strong style="font-size:0.88rem;color:var(--purple-900);">${esc(i18n.t('permanentLinkLabel'))}</strong>
+            <small style="color:var(--text-muted);font-size:0.78rem;">${esc(i18n.t('qrScanHint'))}</small>
+            <input type="text" class="perm-link-url" value="${esc(permUrl)}" readonly />
+            <div class="photo-upload-actions">
+              <a href="${esc(permUrl)}" target="_blank" rel="noopener" class="btn btn-blue btn-sm">${esc(i18n.t('openPermLinkBtn'))}</a>
+              <button type="button" id="copyQrLinkBtn" class="btn btn-outline btn-sm">${esc(i18n.t('copyPermLinkBtn'))}</button>
+            </div>
+          </div>
+        `;
+        const copyBtn = document.getElementById('copyQrLinkBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyText(permUrl).then(() => {
+              showToast(i18n.t('notifyScanLinkCopied'), 'success');
+            });
+          });
+        }
+      }).catch(() => {});
     } catch (err) {
       showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
     }
@@ -1616,6 +1815,17 @@ document.addEventListener('DOMContentLoaded', () => {
         maps.tracking.map.setView([tracked.location.latitude, tracked.location.longitude], 16);
         const marker = maps.tracking.markers.get(id);
         if (marker) marker.openPopup();
+      }
+      return;
+    }
+
+    const linkBtn = e.target.closest('.stu-link-btn');
+    if (linkBtn) {
+      const url = linkBtn.getAttribute('data-url');
+      if (url) {
+        copyText(url).then(() => {
+          showToast(i18n.t('notifyScanLinkCopied'), 'success');
+        });
       }
       return;
     }
@@ -1796,6 +2006,71 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('refreshHistoryBtn').addEventListener('click', () => loadHistory());
   document.getElementById('historyStudentFilter').addEventListener('change', () => loadHistory());
   document.getElementById('historyDateFilter').addEventListener('change', () => loadHistory());
+
+  // Certificates & Documents Modal & Handlers
+  const docModal = document.getElementById('documentFormModal');
+  function openDocModal() {
+    populateStudentSelectors();
+    document.getElementById('documentForm').reset();
+    if (state.selectedStudentId) {
+      document.getElementById('docStudentSelect').value = String(state.selectedStudentId);
+    }
+    document.getElementById('docIssuedDateInput').value = new Date().toISOString().slice(0, 10);
+    docModal.classList.remove('hidden');
+  }
+  function closeDocModal() {
+    docModal.classList.add('hidden');
+  }
+  document.getElementById('openAddDocBtn')?.addEventListener('click', openDocModal);
+  document.getElementById('closeDocModalBtn')?.addEventListener('click', closeDocModal);
+  document.getElementById('cancelDocModalBtn')?.addEventListener('click', closeDocModal);
+  document.getElementById('docStudentFilter')?.addEventListener('change', () => loadDocuments());
+  document.getElementById('docTypeFilter')?.addEventListener('change', () => loadDocuments());
+
+  document.getElementById('documentForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fileInput = document.getElementById('docFileInput');
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      showToast(i18n.t('notifyErrorPrefix') + 'Please select a file.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const payload = {
+          student_id: Number(document.getElementById('docStudentSelect').value),
+          title: document.getElementById('docTitleInput').value.trim(),
+          doc_type: document.getElementById('docTypeInput').value,
+          issued_by: document.getElementById('docIssuedByInput').value.trim(),
+          issued_date: document.getElementById('docIssuedDateInput').value,
+          file_name: file.name,
+          file_data: reader.result
+        };
+        const res = await api.request('/api/documents', { method: 'POST', body: payload });
+        closeDocModal();
+        showToast(i18n.t('notifyDocAdded', { title: res.document.title }), 'success');
+        await loadDocuments();
+      } catch (err) {
+        showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('documentsTableBody')?.addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('.doc-del-btn');
+    if (!delBtn) return;
+    const id = delBtn.getAttribute('data-id');
+    if (!window.confirm(i18n.t('confirmDeleteDocMsg'))) return;
+    try {
+      const res = await api.request(`/api/documents/${id}`, { method: 'DELETE' });
+      showToast(i18n.t('notifyDocDeleted', { title: res.deletedTitle }), 'info');
+      await loadDocuments();
+    } catch (err) {
+      showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
+    }
+  });
 
   // Safe Zone Save
   document.getElementById('safeZoneForm').addEventListener('submit', async (e) => {

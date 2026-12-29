@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="GIRLSAFE Logo">
+  <defs>
+    <linearGradient id="gsShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5b21b6" />
+      <stop offset="55%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+    <linearGradient id="gsPinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+    <linearGradient id="gsHeartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+  </defs>
+  <!-- Outer soft glow badge -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#gsShieldGrad)" />
+  <rect x="10" y="10" width="100" height="100" rx="24" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+
+  <!-- Protective Shield -->
+  <path d="M60 20 L90 31 V57 C90 77 77 93 60 100 C43 93 30 77 30 57 V31 Z"
+        fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+
+  <!-- GPS Location Pin inside shield -->
+  <path d="M60 32 C48.4 32 39 41.2 39 52.6 C39 66.8 60 85 60 85 C60 85 81 66.8 81 52.6 C81 41.2 71.6 32 60 32 Z"
+        fill="url(#gsPinGrad)" />
+
+  <!-- Inner Heart / Safety Emblem -->
+  <path d="M60 62.5 C60 62.5 49.5 55.5 49.5 49.2 C49.5 45.8 52.2 43.3 55.3 43.3 C57.4 43.3 59.1 44.5 60 46.1 C60.9 44.5 62.6 43.3 64.7 43.3 C67.8 43.3 70.5 45.8 70.5 49.2 C70.5 55.5 60 62.5 60 62.5 Z"
+        fill="url(#gsHeartGrad)" />
+
+  <!-- Signal Arc -->
+  <path d="M84 26 A14 14 0 0 1 94 36" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="94" cy="24" r="4" fill="#38bdf8" />
+</svg>

@@ -14,10 +14,15 @@ const createAlertRoutes = require('./backend/routes/alertRoutes');
 const createSafeZoneRoutes = require('./backend/routes/safeZoneRoutes');
 const createHardwareRoutes = require('./backend/routes/hardwareRoutes');
 const createActivityRoutes = require('./backend/routes/activityRoutes');
+const createDocumentRoutes = require('./backend/routes/documentRoutes');
+const createPublicScanRoutes = require('./backend/routes/publicScanRoutes');
 
 function createApp(customDbPath) {
   const db = initDatabase(customDbPath || config.dbPath);
   const app = express();
+
+  // Respect Render / reverse-proxy headers so req.protocol resolves to https
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -47,7 +52,7 @@ function createApp(customDbPath) {
     })
   );
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   // Serve Leaflet library locally from node_modules so UI works reliably without external JS CDN risk
   const leafletDistPath = path.join(config.rootDir, 'node_modules', 'leaflet', 'dist');
@@ -71,6 +76,12 @@ function createApp(customDbPath) {
     return res.sendFile(path.join(publicDir, 'login.html'));
   });
 
+  // Short permanent link redirect for Parent QR / Emergency Card
+  app.get('/p/:token', (req, res) => {
+    const token = typeof req.params.token === 'string' ? req.params.token.trim() : '';
+    return res.redirect(`/scan.html?token=${encodeURIComponent(token)}`);
+  });
+
   app.use(express.static(publicDir));
 
   // Health endpoint
@@ -92,6 +103,8 @@ function createApp(customDbPath) {
   app.use('/api/safe-zones', createSafeZoneRoutes(db));
   app.use('/api/hardware', createHardwareRoutes(db));
   app.use('/api/activities', createActivityRoutes(db));
+  app.use('/api/documents', createDocumentRoutes(db));
+  app.use('/api/public', createPublicScanRoutes(db));
 
   // 404 handler for unknown API endpoints
   app.use('/api', (req, res) => {

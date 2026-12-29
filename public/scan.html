@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIRLSAFE - Parent QR Location Scan</title>
+  <link rel="icon" type="image/svg+xml" href="/images/girlsafe-logo.svg" />
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="login-page" style="justify-content: flex-start; padding-top: 24px;">
+  <div class="login-topbar" style="max-width: 760px;">
+    <span class="login-brand-pill" style="display:inline-flex;align-items:center;gap:8px;">
+      <img src="/images/girlsafe-logo.svg" alt="GIRLSAFE" style="width:24px;height:24px;border-radius:6px;" />
+      GIRLSAFE &bull; Parent Permanent Card
+    </span>
+    <button type="button" id="scanLangToggle" class="btn btn-lang" data-i18n="langSwitchBtn">ಕನ್ನಡ</button>
+  </div>
+
+  <main class="login-card" style="max-width: 760px; padding: 24px;">
+    <div id="scanLoading" style="text-align: center; padding: 24px; color: var(--text-muted);">
+      Loading student live safety location...
+    </div>
+
+    <div id="scanError" class="error-box hidden"></div>
+
+    <div id="scanContent" class="hidden">
+      <div class="demo-note-banner" id="scanDemoBanner">
+        <span class="pulse-dot"></span>
+        <span data-i18n="demoBanner">DEMO GPS DATA - HARDWARE NOT CONNECTED</span>
+      </div>
+
+      <div id="scanEmergencyAlertBanner" class="alert-banner-global hidden" style="margin-bottom:16px;"></div>
+
+      <div class="profile-header-photo" id="scanStudentHeader"></div>
+
+      <div class="profile-grid" id="scanDetailsGrid"></div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-title-row">
+          <h3 data-i18n="permanentLinkLabel">Permanent Parent &amp; Emergency Link</h3>
+          <button type="button" id="scanCopyPermLinkBtn" class="btn btn-outline btn-sm" data-i18n="copyPermLinkBtn">Copy Permanent Link</button>
+        </div>
+        <input type="text" id="scanPermLinkInput" class="perm-link-url" readonly />
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-title-row">
+          <h3 data-i18n="liveMapTitle">Live School Campus Safety Map</h3>
+          <span id="scanZoneBadge"></span>
+        </div>
+        <div id="scanMap" class="map-container" style="height: 300px;"></div>
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom: 16px;">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-title-row">
+            <h3 data-i18n="studentActivitiesLabel">Extra-Curricular Activities &amp; Games</h3>
+          </div>
+          <div id="scanActivitiesList"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-title-row">
+            <h3 data-i18n="navDocuments">Certificates &amp; Docs</h3>
+          </div>
+          <div id="scanCertificatesList"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 0; border-color: #fda4af; background: #fffafb;">
+        <div class="card-title-row">
+          <h3 style="color:#9f1239;" data-i18n="emergencyGuideTitle">If an Emergency Occurs — Safety &amp; Response Guide</h3>
+        </div>
+        <div class="emergency-visual-grid">
+          <div class="emergency-picture-box">
+            <img src="/images/emergency-sos.jpg" alt="Emergency SOS Alert Response" />
+          </div>
+          <div class="emergency-picture-box" style="border-color: var(--purple-200);">
+            <img src="/images/emergency-guide.jpg" alt="4-Step Emergency Response Visual Guide" />
+          </div>
+        </div>
+        <div class="emergency-steps-grid">
+          <div class="emergency-step-card">
+            <h4 data-i18n="emStep1Title">1. Move to a Safe Zone</h4>
+            <p data-i18n="emStep1Desc">Walk quickly to the nearest campus security gate, teacher office, or crowded well-lit public place.</p>
+          </div>
+          <div class="emergency-step-card">
+            <h4 data-i18n="emStep2Title">2. Trigger SOS Alert</h4>
+            <p data-i18n="emStep2Desc">Press the wearable ESP32 SOS button or tap SOS Emergency to immediately alert school &amp; parents.</p>
+          </div>
+          <div class="emergency-step-card">
+            <h4 data-i18n="emStep3Title">3. Share Live GPS Link</h4>
+            <p data-i18n="emStep3Desc">Send the student permanent GPS card link so parents &amp; responders can track exact coordinates.</p>
+          </div>
+          <div class="emergency-step-card">
+            <h4 data-i18n="emStep4Title">4. Call Emergency Help</h4>
+            <p data-i18n="emStep4Desc">Dial Police (112), Women Helpline (181), Childline (1098), or Ambulance (108) without delay.</p>
+          </div>
+        </div>
+        <div class="helpline-grid">
+          <a href="tel:112" class="helpline-card"><strong>112</strong><span data-i18n="helplinePolice">Emergency / Police</span></a>
+          <a href="tel:181" class="helpline-card"><strong>181</strong><span data-i18n="helplineWomen">Women Helpline</span></a>
+          <a href="tel:1098" class="helpline-card"><strong>1098</strong><span data-i18n="helplineChild">Childline India</span></a>
+          <a href="tel:108" class="helpline-card"><strong>108</strong><span data-i18n="helplineAmbulance">Ambulance / Medical</span></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/scan.js"></script>
+</body>
+</html>

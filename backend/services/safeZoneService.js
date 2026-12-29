@@ -53,12 +53,16 @@ function evaluateSafeZone(db, latitude, longitude) {
 }
 
 const CAMPUS_DEMO_LANDMARKS = [
-  'MG Road Campus Gate, Bengaluru, Karnataka',
-  'Cubbon Park / Vidhana Soudha Rd, Bengaluru, Karnataka',
-  'Malleshwaram 8th Cross, Bengaluru, Karnataka',
-  'Jayanagar 4th Block, Bengaluru, Karnataka',
-  'Indiranagar 100ft Rd, Bengaluru, Karnataka',
-  'Basavanagudi Bull Temple Rd, Bengaluru, Karnataka'
+  'Bengaluru National High School — MG Road Gate, Bengaluru, Karnataka',
+  'Karnataka Pre-University College — Cubbon Park Rd, Bengaluru, Karnataka',
+  'Vidya Mandir Public School — Kasturba Road, Bengaluru, Karnataka',
+  'St. Aloysius Degree College — Vidhana Soudha Rd, Bengaluru, Karnataka',
+  'Visvesvaraya Engineering College — St. Marks Rd Gate, Bengaluru, Karnataka',
+  'National Public School — Chinnaswamy North Gate, Bengaluru, Karnataka',
+  'Mount Carmel Women\'s College — Lavelle Road, Bengaluru, Karnataka',
+  'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka',
+  'BMS College of Engineering — Cubbon Park Library Rd, Bengaluru, Karnataka',
+  'Bishop Cotton Girls\' School — St. Marks Cathedral Block, Bengaluru, Karnataka'
 ];
 
 function recordLocationAndEvaluate(

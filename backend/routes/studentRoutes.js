@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const express = require('express');
 const { requireAuth } = require('../middleware/auth');
 const { validateStudentPayload, parsePositiveInt } = require('../middleware/validate');
@@ -17,9 +18,10 @@ module.exports = function createStudentRoutes(db) {
     let rows = db
       .prepare(
         `SELECT s.id, s.student_code, s.student_name, s.class_name, s.gender, s.institution_level,
-                s.institution_name, s.blood_group, s.home_address, s.parent_id, s.device_id,
+                s.institution_name, s.blood_group, s.home_address, s.grade, s.marks, s.badges, s.extra_info,
+                s.scan_token, s.parent_id, s.device_id,
                 s.photo_data, s.status, s.created_at, s.updated_at,
-                p.parent_name, p.phone_number, p.email
+                p.parent_name, p.father_name, p.mother_name, p.phone_number, p.mother_phone, p.email
          FROM Students s
          JOIN Parents p ON s.parent_id = p.id
          ORDER BY s.id DESC`
@@ -37,6 +39,11 @@ module.exports = function createStudentRoutes(db) {
           r.student_name.toLowerCase().includes(search) ||
           r.student_code.toLowerCase().includes(search) ||
           r.class_name.toLowerCase().includes(search) ||
+          (r.grade || '').toLowerCase().includes(search) ||
+          (r.marks || '').toLowerCase().includes(search) ||
+          (r.badges || '').toLowerCase().includes(search) ||
+          (r.extra_info || '').toLowerCase().includes(search) ||
+          (r.institution_name || '').toLowerCase().includes(search) ||
           r.parent_name.toLowerCase().includes(search) ||
           r.phone_number.toLowerCase().includes(search)
       );
@@ -71,7 +78,7 @@ module.exports = function createStudentRoutes(db) {
 
     const student = db
       .prepare(
-        `SELECT s.*, p.parent_name, p.phone_number, p.email
+        `SELECT s.*, p.parent_name, p.father_name, p.mother_name, p.phone_number, p.mother_phone, p.email
          FROM Students s
          JOIN Parents p ON s.parent_id = p.id
          WHERE s.id = ?`
@@ -97,12 +104,18 @@ module.exports = function createStudentRoutes(db) {
       .all(id)
       .map((r) => ({ ...r }));
 
+    const documents = db
+      .prepare('SELECT * FROM Documents WHERE student_id = ? ORDER BY id DESC LIMIT 10')
+      .all(id)
+      .map((r) => ({ ...r }));
+
     return res.json({
       success: true,
       student: { ...student },
       locations,
       alerts,
-      activities
+      activities,
+      documents
     });
   });
 
@@ -136,14 +149,25 @@ module.exports = function createStudentRoutes(db) {
 
     const createdId = runInTransaction(db, () => {
       const parentRes = db
-        .prepare('INSERT INTO Parents (parent_name, phone_number, email, created_at) VALUES (?, ?, ?, ?)')
-        .run(data.parent_name, data.phone_number, '', now);
+        .prepare(
+          'INSERT INTO Parents (parent_name, father_name, mother_name, phone_number, mother_phone, email, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+        )
+        .run(
+          data.parent_name,
+          data.father_name || '',
+          data.mother_name || '',
+          data.phone_number,
+          data.mother_phone || '',
+          data.email || '',
+          now
+        );
 
       const deviceId = data.device_id || `ESP32-${data.student_code}`;
+      const scanToken = crypto.randomBytes(16).toString('hex');
       const studentRes = db
         .prepare(
-          `INSERT INTO Students (student_code, student_name, class_name, gender, institution_level, institution_name, blood_group, home_address, parent_id, device_id, photo_data, status, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO Students (student_code, student_name, class_name, gender, institution_level, institution_name, blood_group, home_address, grade, marks, badges, extra_info, scan_token, parent_id, device_id, photo_data, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           data.student_code,
@@ -154,6 +178,11 @@ module.exports = function createStudentRoutes(db) {
           data.institution_name || '',
           data.blood_group || '',
           data.home_address || '',
+          data.grade || '',
+          data.marks || '',
+          data.badges || '',
+          data.extra_info || '',
+          scanToken,
           Number(parentRes.lastInsertRowid),
           deviceId,
           data.photo_data || '',
@@ -219,15 +248,21 @@ module.exports = function createStudentRoutes(db) {
     const nextPhoto = data.photo_provided ? data.photo_data : existing.photo_data || '';
     const now = formatLocalTimestamp();
     runInTransaction(db, () => {
-      db.prepare('UPDATE Parents SET parent_name = ?, phone_number = ? WHERE id = ?').run(
+      db.prepare(
+        'UPDATE Parents SET parent_name = ?, father_name = ?, mother_name = ?, phone_number = ?, mother_phone = ?, email = ? WHERE id = ?'
+      ).run(
         data.parent_name,
+        data.father_name || '',
+        data.mother_name || '',
         data.phone_number,
+        data.mother_phone || '',
+        data.email || '',
         existing.parent_id
       );
 
       db.prepare(
         `UPDATE Students
-         SET student_code = ?, student_name = ?, class_name = ?, gender = ?, institution_level = ?, institution_name = ?, blood_group = ?, home_address = ?, device_id = ?, photo_data = ?, status = ?, updated_at = ?
+         SET student_code = ?, student_name = ?, class_name = ?, gender = ?, institution_level = ?, institution_name = ?, blood_group = ?, home_address = ?, grade = ?, marks = ?, badges = ?, extra_info = ?, device_id = ?, photo_data = ?, status = ?, updated_at = ?
          WHERE id = ?`
       ).run(
         data.student_code,
@@ -238,6 +273,10 @@ module.exports = function createStudentRoutes(db) {
         data.institution_name || '',
         data.blood_group || '',
         data.home_address || '',
+        data.grade || '',
+        data.marks || '',
+        data.badges || '',
+        data.extra_info || '',
         data.device_id || `ESP32-${data.student_code}`,
         nextPhoto,
         data.status,
