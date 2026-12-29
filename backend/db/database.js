@@ -247,13 +247,11 @@ function seedInitialData(db) {
 
   const adminCount = db.prepare('SELECT COUNT(*) AS count FROM Admin').get().count;
   if (adminCount === 0) {
-    const initialUser = (process.env.ADMIN_USERNAME || 'admin').trim() || 'admin';
-    const initialPass = process.env.ADMIN_PASSWORD || 'Girlsafe@2026';
     db.prepare(
       'INSERT INTO Admin (username, password_hash, full_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
     ).run(
-      initialUser,
-      hashPassword(initialPass),
+      'admin',
+      hashPassword('Girlsafe@2026'),
       'School Safety Administrator',
       now,
       now
