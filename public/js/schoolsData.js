@@ -3,10 +3,45 @@
     // ==================== ANEKAL TALUK ====================
     {
       region: 'Anekal Taluk',
+      name: 'New Cambridge Public High School, Yarandahalli',
+      location: 'Yarandahalli, Near Bommasandra Link Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8112,
+      lng: 77.6868
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Vedadri School, Hennagara / Anekal Taluk',
+      location: 'Hennagara Cross, Jigani-Chandapura Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7852,
+      lng: 77.6578
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'St. Thomas Public School, Anekal Taluk',
+      location: 'Hennagara - Chandapura Main Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7896,
+      lng: 77.6725
+    },
+    {
+      region: 'Anekal Taluk',
       name: 'Government High School, Yarandahalli',
       location: 'Yarandahalli, Near Ganesha Temple, Anekal Taluk, Bengaluru Urban',
       lat: 12.8095,
       lng: 77.6845
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government Higher Primary School, Yarandahalli',
+      location: 'Yarandahalli Village Center, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8087,
+      lng: 77.6832
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'RK International School, Yarandahalli',
+      location: 'Yarandahalli Main Road, Bommasandra, Anekal Taluk',
+      lat: 12.8126,
+      lng: 77.6881
     },
     {
       region: 'Anekal Taluk',
@@ -17,10 +52,66 @@
     },
     {
       region: 'Anekal Taluk',
+      name: 'Government Higher Primary School, Hennagara',
+      location: 'Hennagara Village Main Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7819,
+      lng: 77.6524
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Hennagara Vidya Niketan Public School',
+      location: 'Hennagara Gate, Near Lake View, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7841,
+      lng: 77.6548
+    },
+    {
+      region: 'Anekal Taluk',
       name: 'Government Higher Primary School, Masthenahalli',
       location: 'Masthenahalli, Hennagara Post, Anekal Taluk, Bengaluru Urban',
       lat: 12.7808,
       lng: 77.6534
+    },
+    {
+      region: 'Anekal Taluk',
+      name: "St. Joseph's High School, Anekal Town",
+      location: 'Anekal-Hosur Rd, Anekal Town, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7124,
+      lng: 77.6982
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Sri Chaitanya Techno School, Chandapura',
+      location: 'Chandapura - Anekal Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7995,
+      lng: 77.7024
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Narayana e-Techno School, Bommasandra',
+      location: 'Bommasandra, Hosur Road, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8189,
+      lng: 77.6895
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Jigani',
+      location: 'Jigani Town, Near Bus Stop, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7832,
+      lng: 77.6435
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Kachanayakanahalli',
+      location: 'Kachanayakanahalli, Bommasandra Post, Anekal Taluk',
+      lat: 12.8054,
+      lng: 77.6788
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Muthanallur',
+      location: 'Muthanallur Cross, Sarjapur Hobli, Anekal Taluk',
+      lat: 12.8521,
+      lng: 77.7345
     },
     {
       region: 'Anekal Taluk',
