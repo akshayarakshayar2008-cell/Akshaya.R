@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     activitySummary: { totalActivities: 0, upcomingCount: 0, ongoingCount: 0, completedCount: 0, totalPoints: 0 },
     activityLeaderboard: [],
     activityCategoryFilter: '',
+    loginLogs: [],
+    lastLoginAt: '',
+    deviceGpsWatchId: null,
     selectedStudentId: null,
     pickedCoords: null,
     pollTimer: null,
@@ -31,38 +34,58 @@ document.addEventListener('DOMContentLoaded', () => {
     safezone: { map: null, markers: new Map(), trails: new Map(), circle: null }
   };
 
-  const KARNATAKA_LOCATIONS = [
-    { name: 'Bengaluru National High School — Basavanagudi, Bengaluru, Karnataka', lat: 12.9489, lng: 77.5735 },
-    { name: 'Karnataka Pre-University College — Jayanagar 4th Block, Bengaluru, Karnataka', lat: 12.9299, lng: 77.5824 },
-    { name: 'Vidya Mandir Public School — Malleshwaram 11th Cross, Bengaluru, Karnataka', lat: 13.0031, lng: 77.5643 },
-    { name: 'St. Aloysius Degree College — Langford Road, Bengaluru, Karnataka', lat: 12.9629, lng: 77.5968 },
-    { name: 'Visvesvaraya Engineering College — KR Circle, Bengaluru, Karnataka', lat: 12.9756, lng: 77.5866 },
-    { name: 'National Public School — 12th Main Indiranagar, Bengaluru, Karnataka', lat: 12.9784, lng: 77.6408 },
-    { name: 'Mount Carmel Women\'s College — Palace Rd Vasanth Nagar, Bengaluru, Karnataka', lat: 12.9879, lng: 77.5882 },
-    { name: 'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka', lat: 12.9815, lng: 77.5991 },
-    { name: 'BMS College of Engineering — Bull Temple Road, Bengaluru, Karnataka', lat: 12.9410, lng: 77.5655 },
-    { name: 'Bishop Cotton Girls\' School — St. Marks Road, Bengaluru, Karnataka', lat: 12.9721, lng: 77.5995 },
-    { name: 'MG Road / Cubbon Park Central Hub, Bengaluru, Karnataka', lat: 12.9716, lng: 77.5946 },
-    { name: 'Yelahanka New Town, Bengaluru, Karnataka', lat: 13.1007, lng: 77.5963 },
-    { name: 'Manasagangotri Campus, Mysuru, Karnataka', lat: 12.3133, lng: 76.6203 },
-    { name: 'Hampankatta / Light House Hill, Mangaluru, Karnataka', lat: 12.8698, lng: 74.8430 },
-    { name: 'Vidyanagar Campus, Hubballi, Karnataka', lat: 15.3647, lng: 75.1240 },
-    { name: 'Tilakwadi / Rani Channamma Rd, Belagavi, Karnataka', lat: 15.8397, lng: 74.5042 },
-    { name: 'Manipal / Tiger Circle, Udupi, Karnataka', lat: 13.3525, lng: 74.7928 }
-  ];
+  const KARNATAKA_LOCATIONS = (window.GirlSafeSchools || []).map((s) => ({
+    region: s.region,
+    schoolName: s.name,
+    name: `${s.name} — ${s.location}`,
+    locationOnly: s.location,
+    lat: s.lat,
+    lng: s.lng
+  }));
 
   function populateKarnatakaLocationSelects() {
-    const optionsHtml =
-      `<option value="">${esc(i18n.t('karnatakaPresetOption'))}</option>` +
-      KARNATAKA_LOCATIONS.map(
-        (loc, idx) => `<option value="${idx}">${esc(loc.name)}</option>`
-      ).join('');
+    const regions = ['Anekal Taluk', 'Bengaluru Urban', 'Bengaluru Rural'];
+    const groupsHtml = regions
+      .map((reg) => {
+        const items = KARNATAKA_LOCATIONS
+          .map((loc, idx) => ({ loc, idx }))
+          .filter((x) => x.loc.region === reg);
+        if (items.length === 0) return '';
+        return `<optgroup label="${esc(reg)}">${items
+          .map((x) => `<option value="${x.idx}">${esc(x.loc.name)}</option>`)
+          .join('')}</optgroup>`;
+      })
+      .join('');
+    const optionsHtml = `<option value="">${esc(i18n.t('karnatakaPresetOption'))}</option>` + groupsHtml;
     document.querySelectorAll('.karnataka-preset-select').forEach((sel) => {
       const prev = sel.value;
       sel.innerHTML = optionsHtml;
       if (prev) sel.value = prev;
     });
   }
+
+  function startLiveIstClock() {
+    const el = document.getElementById('liveIstClock');
+    if (!el) return;
+    const tick = () => {
+      try {
+        el.textContent = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        }).format(new Date()) + ' IST';
+      } catch {
+        el.textContent = new Date().toLocaleTimeString();
+      }
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+  startLiveIstClock();
 
   // Initialize language right away
   i18n.setLang(i18n.getLang());
@@ -518,6 +541,12 @@ document.addEventListener('DOMContentLoaded', () => {
     state.hardware = summaryRes.hardware;
     state.trackedStudents = liveRes.students || [];
     state.alerts = summaryRes.recentAlerts || [];
+    if (Array.isArray(summaryRes.recentLogins)) {
+      state.loginLogs = summaryRes.recentLogins;
+      const latest = state.loginLogs.find((l) => l.status === 'SUCCESS');
+      if (latest) state.lastLoginAt = latest.login_at;
+      renderLoginLogs();
+    }
 
     // Update KPI Cards
     document.getElementById('kpiTotalStudents').textContent = summaryRes.metrics.totalStudents;
@@ -1310,8 +1339,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function renderLoginLogs() {
+    const tbody = document.getElementById('loginLogsTableBody');
+    const badge = document.getElementById('lastLoginBadge');
+    if (badge && state.lastLoginAt) {
+      badge.textContent = `Last: ${state.lastLoginAt}`;
+    }
+    if (!tbody) return;
+    if (!state.loginLogs || state.loginLogs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">--</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.loginLogs
+      .map(
+        (log) => `
+        <tr>
+          <td><strong>${esc(log.username)}</strong></td>
+          <td>${esc(log.login_at)} IST</td>
+          <td><small>${esc(log.ip_address || '--')}</small></td>
+          <td><span class="badge ${log.status === 'SUCCESS' ? 'badge-safe' : 'badge-danger'}">${esc(log.status)}</span></td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  function renderSchoolsDirectory() {
+    const listEl = document.getElementById('schoolsDirectoryList');
+    if (!listEl) return;
+    const region = document.getElementById('schoolRegionFilter')?.value || '';
+    const filtered = region
+      ? KARNATAKA_LOCATIONS.filter((s) => s.region === region)
+      : KARNATAKA_LOCATIONS;
+
+    listEl.innerHTML = filtered
+      .map(
+        (s) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--purple-200);background:var(--purple-50);">
+          <div>
+            <span class="badge badge-purple" style="margin-bottom:4px;">${esc(s.region)}</span>
+            <div style="font-weight:700;color:var(--purple-900);font-size:0.88rem;">${esc(s.schoolName)}</div>
+            <small style="color:var(--text-muted);">${esc(s.locationOnly)} (${s.lat.toFixed(4)}, ${s.lng.toFixed(4)})</small>
+          </div>
+          <a href="https://www.google.com/maps?q=${s.lat},${s.lng}" target="_blank" rel="noopener" class="gmap-link-pill" style="flex-shrink:0;">&#127757; Map &#8599;</a>
+        </div>
+      `
+      )
+      .join('');
+  }
+
   function renderAll() {
     populateKarnatakaLocationSelects();
+    renderSchoolsDirectory();
+    renderLoginLogs();
     renderSimulationBadges();
     renderChildrenPhotoSpace();
     renderStudentsTable();
@@ -1575,7 +1655,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!loc) return;
     document.getElementById('studentLatInput').value = loc.lat.toFixed(6);
     document.getElementById('studentLngInput').value = loc.lng.toFixed(6);
-    document.getElementById('studentLocationDetailsInput').value = loc.name;
+    document.getElementById('studentLocationDetailsInput').value = loc.locationOnly || loc.name;
+    const instInput = document.getElementById('studentInstitutionNameInput');
+    if (instInput && loc.schoolName) {
+      instInput.value = loc.schoolName;
+    }
   });
 
   document.getElementById('manualLocKarnatakaSelect').addEventListener('change', (e) => {
@@ -1609,6 +1693,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const gmapBtn = document.getElementById('trackerOpenGoogleMapsLink');
     if (gmapBtn) gmapBtn.href = `https://www.google.com/maps?q=${loc.lat},${loc.lng}`;
+  });
+
+  document.getElementById('schoolRegionFilter')?.addEventListener('change', () => {
+    renderSchoolsDirectory();
+  });
+
+  document.getElementById('useDeviceLiveGpsBtn')?.addEventListener('click', () => {
+    const btn = document.getElementById('useDeviceLiveGpsBtn');
+    if (!navigator.geolocation) {
+      showToast('Browser geolocation is not supported on this device.', 'error');
+      return;
+    }
+    if (state.deviceGpsWatchId !== null) {
+      navigator.geolocation.clearWatch(state.deviceGpsWatchId);
+      state.deviceGpsWatchId = null;
+      if (btn) btn.innerHTML = `&#128225; ${esc(i18n.t('useLiveDeviceGpsBtn'))}`;
+      showToast('Live device GPS sharing stopped.', 'info');
+      return;
+    }
+    const studentId = Number(document.getElementById('simStudentSelect')?.value || state.selectedStudentId);
+    if (!studentId) {
+      showToast('Please select a student first.', 'error');
+      return;
+    }
+    if (btn) btn.innerHTML = `&#128721; ${esc(i18n.t('stopLiveDeviceGpsBtn'))}`;
+    state.deviceGpsWatchId = navigator.geolocation.watchPosition(
+      async (pos) => {
+        try {
+          await api.request('/api/tracking/location', {
+            method: 'POST',
+            body: {
+              student_id: studentId,
+              latitude: Number(pos.coords.latitude.toFixed(6)),
+              longitude: Number(pos.coords.longitude.toFixed(6)),
+              speed: pos.coords.speed ? Number((pos.coords.speed * 3.6).toFixed(1)) : 0,
+              location_details: `Live Device GPS (±${Math.round(pos.coords.accuracy || 15)}m)`
+            }
+          });
+          await loadDashboardAndTracking();
+        } catch (err) {
+          showToast(i18n.t('notifyErrorPrefix') + err.message, 'error');
+        }
+      },
+      (err) => {
+        showToast('Device GPS error: ' + err.message, 'error');
+        if (state.deviceGpsWatchId !== null) {
+          navigator.geolocation.clearWatch(state.deviceGpsWatchId);
+          state.deviceGpsWatchId = null;
+        }
+        if (btn) btn.innerHTML = `&#128225; ${esc(i18n.t('useLiveDeviceGpsBtn'))}`;
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+    showToast('Live device GPS streaming started for selected student!', 'success');
   });
 
   document.getElementById('openAddStudentBtn').addEventListener('click', () => openStudentFormModal(null));
@@ -2253,7 +2391,11 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const me = await api.request('/api/auth/me');
       state.admin = me.admin;
+      state.loginLogs = me.recentLogins || [];
+      state.lastLoginAt = me.lastLoginAt || '';
       document.getElementById('adminNameDisplay').textContent = me.admin.username;
+      renderSchoolsDirectory();
+      renderLoginLogs();
 
       await Promise.all([loadStudents(), loadDashboardAndTracking(), loadAlerts(), loadActivities()]);
       ensureMap('dashboard', 'dashboardMap');

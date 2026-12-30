@@ -1,5 +1,6 @@
 const express = require('express');
 const { requireAuth } = require('../middleware/auth');
+const { formatLocalTimestamp } = require('../db/database');
 const simulationService = require('../services/simulationService');
 const { getActiveSafeZone } = require('../services/safeZoneService');
 const hardwareIntegration = require('../hardware/hardwareIntegration');
@@ -61,8 +62,20 @@ module.exports = function createDashboardRoutes(db) {
       .all()
       .map((r) => ({ ...r }));
 
+    const recentLogins = db
+      .prepare(
+        `SELECT id, username, full_name, ip_address, status, login_at
+         FROM LoginLogs
+         ORDER BY id DESC
+         LIMIT 8`
+      )
+      .all()
+      .map((r) => ({ ...r }));
+
     return res.json({
       success: true,
+      serverTimeIst: formatLocalTimestamp(),
+      recentLogins,
       metrics: {
         totalStudents,
         activeStudents,

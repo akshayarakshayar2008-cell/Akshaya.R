@@ -53,16 +53,16 @@ function evaluateSafeZone(db, latitude, longitude) {
 }
 
 const CAMPUS_DEMO_LANDMARKS = [
-  'Bengaluru National High School — MG Road Gate, Bengaluru, Karnataka',
-  'Karnataka Pre-University College — Cubbon Park Rd, Bengaluru, Karnataka',
-  'Vidya Mandir Public School — Kasturba Road, Bengaluru, Karnataka',
-  'St. Aloysius Degree College — Vidhana Soudha Rd, Bengaluru, Karnataka',
-  'Visvesvaraya Engineering College — St. Marks Rd Gate, Bengaluru, Karnataka',
-  'National Public School — Chinnaswamy North Gate, Bengaluru, Karnataka',
-  'Mount Carmel Women\'s College — Lavelle Road, Bengaluru, Karnataka',
-  'Kittur Rani Chennamma Girls High School — Queen\'s Road, Bengaluru, Karnataka',
-  'BMS College of Engineering — Cubbon Park Library Rd, Bengaluru, Karnataka',
-  'Bishop Cotton Girls\' School — St. Marks Cathedral Block, Bengaluru, Karnataka'
+  'Yarandahalli, Near Ganesha Temple, Anekal Taluk, Bengaluru Urban',
+  'Masthenahalli Dinne, Hennagara, Anekal Taluk, Bengaluru Urban',
+  'St. Philomena\'s Public School, Jigani, Anekal Taluk, Bengaluru Urban',
+  'Sri Sai PU College, Chandapura Circle, Anekal Taluk, Bengaluru Urban',
+  'Vidya Vikas High School, Attibele, Anekal Taluk, Bengaluru Urban',
+  'National Public School, Electronic City Phase 2, Bengaluru Urban',
+  'Kittur Rani Chennamma Residential School, Anekal Town, Bengaluru Urban',
+  'Delhi Public School Bengaluru East, Sarjapur Hobli, Anekal Taluk',
+  'Mount Carmel Women\'s College, Palace Road, Bengaluru Urban',
+  'Morarji Desai Residential School, Devanahalli, Bengaluru Rural'
 ];
 
 function recordLocationAndEvaluate(

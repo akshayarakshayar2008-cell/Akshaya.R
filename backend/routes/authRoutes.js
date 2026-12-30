@@ -38,8 +38,20 @@ module.exports = function createAuthRoutes(db) {
       .prepare('SELECT id, username, password_hash, full_name FROM Admin WHERE username = ?')
       .get(parsed.username);
 
+    const loginAt = formatLocalTimestamp();
+    const clientIp = String(req.headers['x-forwarded-for'] || req.ip || req.socket?.remoteAddress || 'unknown').split(',')[0].trim().slice(0, 64);
+    const userAgent = String(req.headers['user-agent'] || '').slice(0, 180);
+
     if (!admin || !verifyPassword(parsed.password, admin.password_hash)) {
       recordLoginFailure(req);
+      try {
+        db.prepare(
+          `INSERT INTO LoginLogs (admin_id, username, full_name, ip_address, user_agent, status, login_at)
+           VALUES (?, ?, '', ?, ?, 'FAILED', ?)`
+        ).run(admin ? admin.id : null, parsed.username, clientIp, userAgent, loginAt);
+      } catch {
+        // Ignore audit insert errors
+      }
       return res.status(401).json({
         success: false,
         error: 'Invalid username or password.'
@@ -47,19 +59,31 @@ module.exports = function createAuthRoutes(db) {
     }
 
     clearLoginFailures(req);
+    try {
+      db.prepare(
+        `INSERT INTO LoginLogs (admin_id, username, full_name, ip_address, user_agent, status, login_at)
+         VALUES (?, ?, ?, ?, ?, 'SUCCESS', ?)`
+      ).run(admin.id, admin.username, admin.full_name, clientIp, userAgent, loginAt);
+    } catch {
+      // Ignore audit insert errors
+    }
+
     const token = signToken({
       adminId: admin.id,
       username: admin.username,
-      fullName: admin.full_name
+      fullName: admin.full_name,
+      loginAt
     });
     setSessionCookie(res, token);
 
     return res.json({
       success: true,
+      loginAt,
       admin: {
         id: admin.id,
         username: admin.username,
-        full_name: admin.full_name
+        full_name: admin.full_name,
+        last_login_at: loginAt
       }
     });
   });
@@ -70,9 +94,40 @@ module.exports = function createAuthRoutes(db) {
   });
 
   router.get('/me', requireAuth(db), (req, res) => {
+    const recentLogins = db
+      .prepare(
+        `SELECT id, username, full_name, ip_address, status, login_at
+         FROM LoginLogs
+         ORDER BY id DESC
+         LIMIT 10`
+      )
+      .all()
+      .map((r) => ({ ...r }));
+    const latestSuccess = recentLogins.find((l) => l.status === 'SUCCESS');
+
     return res.json({
       success: true,
+      serverTimeIst: formatLocalTimestamp(),
+      lastLoginAt: latestSuccess ? latestSuccess.login_at : formatLocalTimestamp(),
+      recentLogins,
       admin: req.admin
+    });
+  });
+
+  router.get('/login-logs', requireAuth(db), (req, res) => {
+    const logs = db
+      .prepare(
+        `SELECT id, username, full_name, ip_address, user_agent, status, login_at
+         FROM LoginLogs
+         ORDER BY id DESC
+         LIMIT 25`
+      )
+      .all()
+      .map((r) => ({ ...r }));
+    return res.json({
+      success: true,
+      serverTimeIst: formatLocalTimestamp(),
+      logs
     });
   });
 

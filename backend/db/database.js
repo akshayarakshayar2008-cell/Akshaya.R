@@ -7,14 +7,37 @@ const { hashPassword } = require('../middleware/auth');
 const { generateStudentAvatarPngDataUrl } = require('./avatarGenerator');
 
 function formatLocalTimestamp(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0');
-  const yyyy = date.getFullYear();
-  const mm = pad(date.getMonth() + 1);
-  const dd = pad(date.getDate());
-  const hh = pad(date.getHours());
-  const mi = pad(date.getMinutes());
-  const ss = pad(date.getSeconds());
-  return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).formatToParts(date);
+    const get = (type) => parts.find((p) => p.type === type)?.value || '00';
+    const hh = get('hour') === '24' ? '00' : get('hour');
+    return `${get('year')}-${get('month')}-${get('day')} ${hh}:${get('minute')}:${get('second')}`;
+  } catch {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+}
+
+function loadStaticPhotoDataUrl(relPath, mimeType) {
+  try {
+    const fullPath = path.join(config.rootDir, 'public', relPath);
+    if (fs.existsSync(fullPath)) {
+      const b64 = fs.readFileSync(fullPath).toString('base64');
+      return `data:${mimeType};base64,${b64}`;
+    }
+  } catch {
+    // Fallback to generated avatar
+  }
+  return '';
 }
 
 function runInTransaction(db, fn) {
@@ -157,10 +180,23 @@ function initDatabase(dbPath = config.dbPath) {
       FOREIGN KEY (student_id) REFERENCES Students(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS LoginLogs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      admin_id INTEGER,
+      username TEXT NOT NULL,
+      full_name TEXT NOT NULL DEFAULT '',
+      ip_address TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'SUCCESS' CHECK (status IN ('SUCCESS', 'FAILED')),
+      login_at TEXT NOT NULL,
+      FOREIGN KEY (admin_id) REFERENCES Admin(id) ON DELETE SET NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_locations_student_time ON Locations(student_id, id DESC);
     CREATE INDEX IF NOT EXISTS idx_alerts_status_time ON Alerts(status, id DESC);
     CREATE INDEX IF NOT EXISTS idx_activities_student_status ON Activities(student_id, status);
     CREATE INDEX IF NOT EXISTS idx_documents_student ON Documents(student_id, id DESC);
+    CREATE INDEX IF NOT EXISTS idx_login_logs_time ON LoginLogs(id DESC);
   `);
 
   const parentCols = db.prepare('PRAGMA table_info(Parents)').all().map((c) => c.name);
@@ -266,251 +302,271 @@ function seedInitialData(db) {
     ).run(z.zoneName, z.latitude, z.longitude, z.radiusMeters, now, now);
   }
 
+  const shreyaPhoto =
+    loadStaticPhotoDataUrl(path.join('images', 'students', 'shreya.png'), 'image/png') ||
+    generateStudentAvatarPngDataUrl({ bgHex: '#f3e8ff', shirtHex: '#7c3aed', hairHex: '#2e1065', skinHex: '#f3c6a5', accentHex: '#ec4899', isGirl: true, hasRibbon: true });
+  const madhuPhoto =
+    loadStaticPhotoDataUrl(path.join('images', 'students', 'madhu_shree.jpg'), 'image/jpeg') ||
+    generateStudentAvatarPngDataUrl({ bgHex: '#fce7f3', shirtHex: '#ec4899', hairHex: '#1e1b4b', skinHex: '#e6b18a', accentHex: '#7c3aed', isGirl: true });
+
   const demoStudents = [
     {
       code: 'GS-2026-001',
-      name: 'Ananya Rao',
-      className: 'Class 9 - A',
+      name: 'Shreya',
+      className: 'Class 10 - A',
       gender: 'Girl',
       institution: 'School',
-      institutionName: 'Bengaluru National High School',
+      institutionName: 'Government High School, Yarandahalli, Anekal Taluk',
       grade: 'A+',
-      marks: '578 / 600 (96.3%)',
-      badges: 'Safety Star, Science Olympiad Gold, 100% Attendance',
-      extraInfo: 'School Bus Route #4 • Science Olympiad Captain • Mild dust allergy (inhaler in bag)',
+      marks: '98% (588 / 600)',
+      badges: 'Academic Topper 98%, Safety Monitor, Science Club Star',
+      extraInfo: 'Yarandahalli, Near Ganesha Temple, Anekal Taluk • School Bus Route #1 • 98% Merit Topper',
       bloodGroup: 'O+',
-      homeAddress: '14th Cross, Malleshwaram, Bengaluru, Karnataka',
-      fatherName: 'Suresh Rao',
-      motherName: 'Padma Rao',
-      phone: '+91 98450 11223',
-      motherPhone: '+91 98450 11224',
-      email: 'rao.family@example.com',
+      homeAddress: 'Yarandahalli, Near Ganesha Temple, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Nagaraj',
+      motherName: 'Lakshmi',
+      phone: '8951746902',
+      motherPhone: '8951746902',
+      email: 'nagaraj.shreya@example.com',
       deviceId: 'ESP32-SIM-001',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#f3e8ff', shirtHex: '#7c3aed', hairHex: '#2e1065', skinHex: '#f3c6a5', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9489,
-      lng: 77.5735,
-      details: 'Bengaluru National High School, Basavanagudi, Bengaluru, Karnataka'
+      photo: shreyaPhoto,
+      lat: 12.8095,
+      lng: 77.6845,
+      details: 'Yarandahalli, Near Ganesha Temple, Anekal Taluk, Bengaluru Urban'
     },
     {
       code: 'GS-2026-002',
-      name: 'Kavya Gowda',
-      className: 'PUC 2nd Year - Science',
+      name: 'Madhu Shree',
+      className: 'Class 10 - A',
       gender: 'Girl',
-      institution: 'College',
-      institutionName: 'Karnataka Pre-University College, Bengaluru',
+      institution: 'School',
+      institutionName: 'Government High School, Hennagara, Anekal Taluk',
       grade: 'A+',
-      marks: '564 / 600 (94.0%)',
-      badges: 'Cultural Excellence, Hostel Honor Badge, Safety Mentor',
-      extraInfo: 'Hostel Block B - Room 204 • Classical Dance Lead • Authorized guardian: Uncle Ramesh',
+      marks: '99% (594 / 600)',
+      badges: 'Taluk Topper 99%, Cultural Star, 100% Attendance',
+      extraInfo: 'Masthenahalli Dinne, Hennagara, Anekal Taluk • Taluk Rank Holder 99%',
       bloodGroup: 'A+',
-      homeAddress: '4th Block, Jayanagar, Bengaluru, Karnataka',
-      fatherName: 'Mahesh Gowda',
-      motherName: 'Lakshmi Gowda',
-      phone: '+91 98450 22334',
-      motherPhone: '+91 98450 22335',
-      email: 'gowda.family@example.com',
+      homeAddress: 'Masthenahalli Dinne, Hennagara, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Ramachandra.C',
+      motherName: 'Yashodha',
+      phone: '7676683887',
+      motherPhone: '7676683887',
+      email: 'ramachandra.madhu@example.com',
       deviceId: 'ESP32-SIM-002',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#fce7f3', shirtHex: '#ec4899', hairHex: '#1e1b4b', skinHex: '#e6b18a', accentHex: '#7c3aed', isGirl: true, hasGlasses: true }),
-      lat: 12.9299,
-      lng: 77.5824,
-      details: 'Karnataka Pre-University College, Jayanagar 4th Block, Bengaluru, Karnataka'
+      photo: madhuPhoto,
+      lat: 12.7825,
+      lng: 77.6510,
+      details: 'Masthenahalli Dinne, Hennagara, Anekal Taluk, Bengaluru Urban'
     },
     {
       code: 'GS-2026-003',
-      name: 'Aarav Kulkarni',
-      className: 'Class 10 - A',
-      gender: 'Boy',
+      name: 'Pooja',
+      className: 'Class 9 - A',
+      gender: 'Girl',
       institution: 'School',
-      institutionName: 'Vidya Mandir Public School, Bengaluru',
-      grade: 'A',
-      marks: '528 / 600 (88.0%)',
-      badges: 'Sports Captain, First-Aid Certified, Campus Patrol',
-      extraInfo: 'Basketball Team Captain • Cycle Commuter (Gate 2) • Student First-Aid Volunteer',
+      institutionName: 'St. Philomena\'s Public School, Jigani, Anekal Taluk',
+      grade: 'A+',
+      marks: '95% (570 / 600)',
+      badges: 'Kho-Kho Captain, First-Aid Certified, Campus Patrol',
+      extraInfo: 'Jigani APC Circle, Anekal Taluk • School Kho-Kho Team Captain',
       bloodGroup: 'B+',
-      homeAddress: 'Vidyanagar, Hubballi, Karnataka',
-      fatherName: 'Prakash Kulkarni',
-      motherName: 'Sneha Kulkarni',
-      phone: '+91 98450 33445',
-      motherPhone: '+91 98450 33446',
-      email: 'kulkarni.family@example.com',
+      homeAddress: 'Jigani APC Circle, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Manjunath R',
+      motherName: 'Savitha M',
+      phone: '9845123401',
+      motherPhone: '9845123402',
+      email: 'manjunath.pooja@example.com',
       deviceId: 'ESP32-SIM-003',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0f2fe', shirtHex: '#0284c7', hairHex: '#1f2937', skinHex: '#ecc09e', accentHex: '#38bdf8', isGirl: false }),
-      lat: 13.0031,
-      lng: 77.5643,
-      details: 'Vidya Mandir Public School, Malleshwaram 11th Cross, Bengaluru, Karnataka'
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0f2fe', shirtHex: '#0284c7', hairHex: '#1f2937', skinHex: '#ecc09e', accentHex: '#38bdf8', isGirl: true, hasRibbon: true }),
+      lat: 12.7848,
+      lng: 77.6412,
+      details: 'St. Philomena\'s Public School, Jigani, Anekal Taluk, Bengaluru Urban'
     },
     {
       code: 'GS-2026-004',
-      name: 'Divya Shetty',
-      className: 'B.Sc CS - 2nd Year',
+      name: 'Nisarga',
+      className: 'PUC 1st Year - Science',
       gender: 'Girl',
       institution: 'College',
-      institutionName: 'St. Aloysius Degree College, Karnataka',
-      grade: 'O (9.4 CGPA)',
-      marks: '940 / 1000 (94.0%)',
-      badges: 'AI Hackathon Runner-Up, Top Coder, Tech Safety Lead',
-      extraInfo: 'AI & Coding Club Secretary • Evening Lab Pass till 6:30 PM • Wears prescription glasses',
+      institutionName: 'Sri Sai PU College, Chandapura, Anekal Taluk',
+      grade: 'A+',
+      marks: '96% (576 / 600)',
+      badges: 'Robotics Club, Debate Winner, Tech Safety Lead',
+      extraInfo: 'Chandapura Circle, Anekal Taluk • Science Fair & AI Club Secretary',
       bloodGroup: 'AB+',
-      homeAddress: 'Hampankatta, Mangaluru, Karnataka',
-      fatherName: 'Harish Shetty',
-      motherName: 'Rekha Shetty',
-      phone: '+91 98450 44556',
-      motherPhone: '+91 98450 44557',
-      email: 'shetty.family@example.com',
+      homeAddress: 'Chandapura Circle, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Shivakumar K',
+      motherName: 'Suma S',
+      phone: '9900234512',
+      motherPhone: '9900234513',
+      email: 'shivakumar.nisarga@example.com',
       deviceId: 'ESP32-SIM-004',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#ede9fe', shirtHex: '#db2777', hairHex: '#312e81', skinHex: '#f1c29f', accentHex: '#38bdf8', isGirl: true, hasGlasses: true, hasRibbon: true }),
-      lat: 12.9629,
-      lng: 77.5968,
-      details: 'St. Aloysius Degree College, Langford Road, Bengaluru, Karnataka'
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#ede9fe', shirtHex: '#db2777', hairHex: '#312e81', skinHex: '#f1c29f', accentHex: '#38bdf8', isGirl: true, hasGlasses: true }),
+      lat: 12.8018,
+      lng: 77.7052,
+      details: 'Sri Sai PU College, Chandapura, Anekal Taluk, Bengaluru Urban'
     },
     {
       code: 'GS-2026-005',
-      name: 'Rohan Sharma',
-      className: 'B.E ECE - 3rd Year',
-      gender: 'Boy',
-      institution: 'College',
-      institutionName: 'Visvesvaraya Engineering College, Karnataka',
-      grade: 'A',
-      marks: '845 / 1000 (84.5%)',
-      badges: 'NCC Senior Cadet, Robotics Mentor, Discipline Star',
-      extraInfo: 'NCC Senior Cadet • Robotics Hardware Mentor • Commutes via Metro (MG Road)',
-      bloodGroup: 'O+',
-      homeAddress: 'Gokulam 3rd Stage, Mysuru, Karnataka',
-      fatherName: 'Ramesh Sharma',
-      motherName: 'Sunita Sharma',
-      phone: '+91 98450 55667',
-      motherPhone: '+91 98450 55668',
-      email: 'sharma.family@example.com',
-      deviceId: 'ESP32-SIM-005',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#bae6fd', shirtHex: '#6d28d9', hairHex: '#111827', skinHex: '#e9b893', accentHex: '#ec4899', isGirl: false, hasGlasses: true }),
-      lat: 12.9756,
-      lng: 77.5866,
-      details: 'Visvesvaraya Engineering College, KR Circle, Bengaluru, Karnataka'
-    },
-    {
-      code: 'GS-2026-006',
-      name: 'Meera Nair',
+      name: 'Hemalatha',
       className: 'Class 8 - B',
       gender: 'Girl',
       institution: 'School',
-      institutionName: 'National Public School, Indiranagar',
+      institutionName: 'Vidya Vikas High School, Attibele, Anekal Taluk',
+      grade: 'A',
+      marks: '91% (546 / 600)',
+      badges: 'NSS Volunteer, Eco Club Leader, Discipline Star',
+      extraInfo: 'Attibele Main Road, Anekal Taluk • Eco & Green Campus Volunteer',
+      bloodGroup: 'O+',
+      homeAddress: 'Attibele Main Road, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Venkatesh B',
+      motherName: 'Padmavathi V',
+      phone: '9740567823',
+      motherPhone: '9740567824',
+      email: 'venkatesh.hemalatha@example.com',
+      deviceId: 'ESP32-SIM-005',
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#bae6fd', shirtHex: '#6d28d9', hairHex: '#111827', skinHex: '#e9b893', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
+      lat: 12.7795,
+      lng: 77.7712,
+      details: 'Vidya Vikas High School, Attibele, Anekal Taluk, Bengaluru Urban'
+    },
+    {
+      code: 'GS-2026-006',
+      name: 'Samiksha',
+      className: 'Class 9 - B',
+      gender: 'Girl',
+      institution: 'School',
+      institutionName: 'National Public School, Electronic City, Bengaluru Urban',
       grade: 'A+',
-      marks: '570 / 600 (95.0%)',
+      marks: '94% (564 / 600)',
       badges: 'District Chess Champion, Merit Scholar, Safe Bus Monitor',
-      extraInfo: 'School Bus Route #7 • District Chess Champion • Lactose intolerant',
+      extraInfo: 'Electronic City Phase 2, Bengaluru Urban • Bus Route #7 • Chess Club Lead',
       bloodGroup: 'A-',
-      homeAddress: '100ft Road, Indiranagar, Bengaluru, Karnataka',
-      fatherName: 'Rajesh Nair',
-      motherName: 'Deepa Nair',
-      phone: '+91 98450 66778',
-      motherPhone: '+91 98450 66779',
-      email: 'nair.family@example.com',
+      homeAddress: 'Electronic City Phase 2, Bengaluru Urban, Karnataka',
+      fatherName: 'Prashanth Shetty',
+      motherName: 'Anitha Shetty',
+      phone: '9611234934',
+      motherPhone: '9611234935',
+      email: 'prashanth.samiksha@example.com',
       deviceId: 'ESP32-SIM-006',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#fef3c7', shirtHex: '#9333ea', hairHex: '#1e1b4b', skinHex: '#f2c7a4', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9784,
-      lng: 77.6408,
-      details: 'National Public School, 12th Main Indiranagar, Bengaluru, Karnataka'
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#fef3c7', shirtHex: '#9333ea', hairHex: '#1e1b4b', skinHex: '#f2c7a4', accentHex: '#ec4899', isGirl: true, hasGlasses: true }),
+      lat: 12.8452,
+      lng: 77.6765,
+      details: 'National Public School, Electronic City Phase 2, Bengaluru Urban'
     },
     {
       code: 'GS-2026-007',
-      name: 'Sneha Deshmukh',
-      className: 'B.Com Honours - 1st Year',
-      gender: 'Girl',
-      institution: 'College',
-      institutionName: 'Mount Carmel Women\'s College, Bengaluru',
-      grade: 'A+',
-      marks: '892 / 1000 (89.2%)',
-      badges: 'NSS Volunteer Lead, Best Debater, Community Helper',
-      extraInfo: 'NSS Volunteer Lead • Debate Society • Hostel Gate Pass #118',
-      bloodGroup: 'B+',
-      homeAddress: 'Vasanth Nagar, Bengaluru, Karnataka',
-      fatherName: 'Anil Deshmukh',
-      motherName: 'Kavita Deshmukh',
-      phone: '+91 98450 77889',
-      motherPhone: '+91 98450 77890',
-      email: 'deshmukh.family@example.com',
-      deviceId: 'ESP32-SIM-007',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#dcfce7', shirtHex: '#db2777', hairHex: '#27272a', skinHex: '#e2ab83', accentHex: '#0ea5e9', isGirl: true }),
-      lat: 12.9879,
-      lng: 77.5882,
-      details: 'Mount Carmel Women\'s College, Palace Road Vasanth Nagar, Bengaluru, Karnataka'
-    },
-    {
-      code: 'GS-2026-008',
-      name: 'Priya Patil',
+      name: 'Nayana',
       className: 'Class 10 - B',
       gender: 'Girl',
       institution: 'School',
-      institutionName: 'Kittur Rani Chennamma Girls High School',
+      institutionName: 'Kittur Rani Chennamma Residential School, Anekal',
       grade: 'A',
-      marks: '534 / 600 (89.0%)',
-      badges: 'State Kho-Kho Sprinter, Scholarship Holder, Fitness Star',
-      extraInfo: 'Kho-Kho & Athletics Sprinter • Scholarship Merit Holder • Asthma inhaler carried',
+      marks: '92% (552 / 600)',
+      badges: 'State Athletics Sprinter, Scholarship Holder, Fitness Star',
+      extraInfo: 'Anekal Town, Near Bus Stand • 400m Track Sprinter & Hostel Prefect',
       bloodGroup: 'O-',
-      homeAddress: 'Tilakwadi, Belagavi, Karnataka',
-      fatherName: 'Basavaraj Patil',
-      motherName: 'Shobha Patil',
-      phone: '+91 98450 88990',
-      motherPhone: '+91 98450 88991',
-      email: 'patil.family@example.com',
-      deviceId: 'ESP32-SIM-008',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#fae8ff', shirtHex: '#0ea5e9', hairHex: '#18181b', skinHex: '#dca279', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
-      lat: 12.9815,
-      lng: 77.5991,
-      details: 'Kittur Rani Chennamma Girls High School, Queen\'s Road, Bengaluru, Karnataka'
+      homeAddress: 'Anekal Town, Near Bus Stand, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Basavaraj Gowda',
+      motherName: 'Roopa Gowda',
+      phone: '9448123645',
+      motherPhone: '9448123646',
+      email: 'basavaraj.nayana@example.com',
+      deviceId: 'ESP32-SIM-007',
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#dcfce7', shirtHex: '#db2777', hairHex: '#27272a', skinHex: '#e2ab83', accentHex: '#0ea5e9', isGirl: true }),
+      lat: 12.7105,
+      lng: 77.6956,
+      details: 'Kittur Rani Chennamma Residential School, Anekal Town, Bengaluru Urban'
     },
     {
-      code: 'GS-2026-009',
-      name: 'Nithya Murthy',
-      className: 'B.E CSE - 2nd Year',
-      gender: 'Girl',
-      institution: 'College',
-      institutionName: 'BMS College of Engineering, Bengaluru',
-      grade: 'O (9.6 CGPA)',
-      marks: '960 / 1000 (96.0%)',
-      badges: 'Cyber Safety Fellow, IoT Researcher, Academic Topper',
-      extraInfo: 'Cybersecurity & IoT Research Lab • Evening Shuttle #2 • Emergency Contact: Aunt Kamala',
-      bloodGroup: 'AB-',
-      homeAddress: 'Basavanagudi Bull Temple Rd, Bengaluru, Karnataka',
-      fatherName: 'Srinivas Murthy',
-      motherName: 'Gayathri Murthy',
-      phone: '+91 98450 99001',
-      motherPhone: '+91 98450 99002',
-      email: 'murthy.family@example.com',
-      deviceId: 'ESP32-SIM-009',
-      photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0e7ff', shirtHex: '#5b21b6', hairHex: '#1e1b4b', skinHex: '#f0be9a', accentHex: '#f472b6', isGirl: true, hasGlasses: true }),
-      lat: 12.9410,
-      lng: 77.5655,
-      details: 'BMS College of Engineering, Bull Temple Road, Bengaluru, Karnataka'
-    },
-    {
-      code: 'GS-2026-010',
-      name: 'Zoya Khan',
+      code: 'GS-2026-008',
+      name: 'Thrisha',
       className: 'Class 7 - A',
       gender: 'Girl',
       institution: 'School',
-      institutionName: 'Bishop Cotton Girls\' School, Bengaluru',
+      institutionName: 'Delhi Public School, Bengaluru East, Sarjapur Hobli',
       grade: 'A+',
-      marks: '558 / 600 (93.0%)',
-      badges: 'Eco Club Leader, Choir Gold Badge, Kindness Award',
-      extraInfo: 'School Choir & Eco Club • Van Route #2 (St. Marks Rd) • Parent pickup code: ZOYA-7A',
+      marks: '97% (582 / 600)',
+      badges: 'Classical Dance Gold, Science Olympiad, Kindness Award',
+      extraInfo: 'Sarjapur Hobli, Anekal Taluk • Bharatanatyam Performer & Choir Lead',
+      bloodGroup: 'B+',
+      homeAddress: 'Sarjapur Hobli, Anekal Taluk, Bengaluru Urban, Karnataka',
+      fatherName: 'Raghavendra Rao',
+      motherName: 'Deepika Rao',
+      phone: '9980456756',
+      motherPhone: '9980456757',
+      email: 'raghavendra.thrisha@example.com',
+      deviceId: 'ESP32-SIM-008',
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#fae8ff', shirtHex: '#0ea5e9', hairHex: '#18181b', skinHex: '#dca279', accentHex: '#ec4899', isGirl: true, hasRibbon: true }),
+      lat: 12.8576,
+      lng: 77.7862,
+      details: 'Delhi Public School, Sarjapur Hobli, Anekal Taluk, Bengaluru Urban'
+    },
+    {
+      code: 'GS-2026-009',
+      name: 'Ananya',
+      className: 'B.Sc CS - 2nd Year',
+      gender: 'Girl',
+      institution: 'College',
+      institutionName: 'Mount Carmel Women\'s College, Bengaluru Urban',
+      grade: 'O (9.5 CGPA)',
+      marks: '95% (950 / 1000)',
+      badges: 'Cyber Safety Fellow, IoT Researcher, Academic Topper',
+      extraInfo: 'Vasanth Nagar, Bengaluru Urban • Cybersecurity & IoT Lab Lead',
+      bloodGroup: 'AB-',
+      homeAddress: 'Vasanth Nagar, Bengaluru Urban, Karnataka',
+      fatherName: 'Suresh Kulkarni',
+      motherName: 'Meenakshi Kulkarni',
+      phone: '9845011223',
+      motherPhone: '9845011224',
+      email: 'suresh.ananya@example.com',
+      deviceId: 'ESP32-SIM-009',
+      photo: generateStudentAvatarPngDataUrl({ bgHex: '#e0e7ff', shirtHex: '#5b21b6', hairHex: '#1e1b4b', skinHex: '#f0be9a', accentHex: '#f472b6', isGirl: true, hasGlasses: true }),
+      lat: 12.9879,
+      lng: 77.5882,
+      details: 'Mount Carmel Women\'s College, Palace Road, Bengaluru Urban'
+    },
+    {
+      code: 'GS-2026-010',
+      name: 'Kavya',
+      className: 'Class 9 - C',
+      gender: 'Girl',
+      institution: 'School',
+      institutionName: 'Morarji Desai Residential School, Devanahalli, Bengaluru Rural',
+      grade: 'A+',
+      marks: '93% (558 / 600)',
+      badges: 'NCC Cadet, Yoga Champion, Community Helper',
+      extraInfo: 'Devanahalli Town, Bengaluru Rural • NCC Girls Wing & Yoga Team',
       bloodGroup: 'A+',
-      homeAddress: 'Residency Road, Bengaluru, Karnataka',
-      fatherName: 'Imran Khan',
-      motherName: 'Farhana Khan',
-      phone: '+91 98450 10203',
-      motherPhone: '+91 98450 10204',
-      email: 'khan.family@example.com',
+      homeAddress: 'Devanahalli Town, Bengaluru Rural, Karnataka',
+      fatherName: 'Mahesh Gowda',
+      motherName: 'Lakshmi Gowda',
+      phone: '9845022334',
+      motherPhone: '9845022335',
+      email: 'mahesh.kavya@example.com',
       deviceId: 'ESP32-SIM-010',
       photo: generateStudentAvatarPngDataUrl({ bgHex: '#ffe4e6', shirtHex: '#be185d', hairHex: '#1c1917', skinHex: '#f4cbb0', accentHex: '#38bdf8', isGirl: true, hasRibbon: true }),
-      lat: 12.9721,
-      lng: 77.5995,
-      details: 'Bishop Cotton Girls\' School, St. Marks Road, Bengaluru, Karnataka'
+      lat: 13.2472,
+      lng: 77.7124,
+      details: 'Morarji Desai Residential School, Devanahalli, Bengaluru Rural'
     }
   ];
 
+  const LEGACY_DEMO_NAMES = new Set([
+    'Ananya Rao',
+    'Kavya Gowda',
+    'Aarav Kulkarni',
+    'Divya Shetty',
+    'Rohan Sharma',
+    'Meera Nair',
+    'Sneha Deshmukh',
+    'Priya Patil',
+    'Nithya Murthy',
+    'Zoya Khan'
+  ]);
+
   runInTransaction(db, () => {
-    const findByCode = db.prepare('SELECT id, grade, marks, extra_info FROM Students WHERE student_code = ?');
+    const findByCode = db.prepare('SELECT id, student_name, parent_id, grade, marks, extra_info FROM Students WHERE student_code = ?');
     const insertParent = db.prepare(
       'INSERT INTO Parents (parent_name, father_name, mother_name, phone_number, mother_phone, email, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
@@ -519,6 +575,16 @@ function seedInitialData(db) {
     );
     const insertLocation = db.prepare(
       'INSERT INTO Locations (student_id, latitude, longitude, speed, location_details, inside_safe_zone, source, recorded_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)'
+    );
+    const updateParentFull = db.prepare(
+      'UPDATE Parents SET parent_name = ?, father_name = ?, mother_name = ?, phone_number = ?, mother_phone = ?, email = ? WHERE id = ?'
+    );
+    const updateStudentFull = db.prepare(
+      `UPDATE Students
+       SET student_name = ?, class_name = ?, gender = ?, institution_level = ?, institution_name = ?,
+           photo_data = ?, blood_group = ?, home_address = ?, grade = ?, marks = ?, badges = ?, extra_info = ?,
+           scan_token = ?, updated_at = ?
+       WHERE id = ?`
     );
     const updateDemoExtras = db.prepare(
       `UPDATE Students
@@ -537,7 +603,38 @@ function seedInitialData(db) {
       const existing = findByCode.get(s.code);
       const permanentToken = generatePermanentToken(s.code);
       if (existing) {
-        updateDemoExtras.run(s.grade, s.marks, s.badges, s.extraInfo, permanentToken, s.photo, existing.id);
+        if (LEGACY_DEMO_NAMES.has(existing.student_name)) {
+          const combinedParent = `${s.fatherName} & ${s.motherName}`;
+          updateParentFull.run(
+            combinedParent,
+            s.fatherName,
+            s.motherName,
+            s.phone,
+            s.motherPhone,
+            s.email,
+            existing.parent_id
+          );
+          updateStudentFull.run(
+            s.name,
+            s.className,
+            s.gender,
+            s.institution,
+            s.institutionName,
+            s.photo,
+            s.bloodGroup,
+            s.homeAddress,
+            s.grade,
+            s.marks,
+            s.badges,
+            s.extraInfo,
+            permanentToken,
+            now,
+            existing.id
+          );
+          insertLocation.run(existing.id, s.lat, s.lng, 1.2, s.details, 'SIMULATION', now);
+        } else {
+          updateDemoExtras.run(s.grade, s.marks, s.badges, s.extraInfo, permanentToken, s.photo, existing.id);
+        }
         continue;
       }
       // Only seed additional demo records automatically when DB is brand new or still using the initial demo set
@@ -595,37 +692,37 @@ function seedInitialData(db) {
       const demoActivities = [
         {
           studentId: pickId(0),
-          title: 'Robotics & IoT Innovation Club',
+          title: 'Anekal Taluk Science & Robotics Exhibition',
           category: 'STEM_TECH',
-          venue: 'Computer & Robotics Lab',
-          lat: 12.9721,
-          lng: 77.5934,
+          venue: 'GHS Yarandahalli Science Lab, Anekal Taluk',
+          lat: 12.8095,
+          lng: 77.6845,
           date: today,
           time: '15:30',
-          points: 45,
-          achievement: 'Best Prototype Award',
+          points: 60,
+          achievement: '1st Prize — 98% Merit Topper',
           status: 'COMPLETED'
         },
         {
           studentId: pickId(1),
-          title: 'Classical & Folk Dance Festival',
+          title: 'Classical & Folk Dance Taluk Festival',
           category: 'CULTURAL',
-          venue: 'Main Cultural Auditorium',
-          lat: 12.9715,
-          lng: 77.5952,
+          venue: 'Hennagara Cultural Auditorium, Anekal Taluk',
+          lat: 12.7825,
+          lng: 77.6510,
           date: today,
           time: '16:00',
-          points: 40,
-          achievement: 'Lead Performer',
+          points: 65,
+          achievement: 'Taluk Rank Gold & Lead Performer',
           status: 'ONGOING'
         },
         {
           studentId: pickId(2),
-          title: 'Inter-School & College Basketball',
+          title: 'Inter-School Kho-Kho & Kabaddi Championship',
           category: 'SPORTS',
-          venue: 'Campus Basketball Court',
-          lat: 12.9709,
-          lng: 77.5941,
+          venue: 'Jigani Sports Ground, Anekal Taluk',
+          lat: 12.7848,
+          lng: 77.6412,
           date: today,
           time: '17:00',
           points: 50,
@@ -634,41 +731,93 @@ function seedInitialData(db) {
         },
         {
           studentId: pickId(3),
-          title: 'National Coding & AI Hackathon',
+          title: 'Bengaluru Urban AI & IoT Safety Hackathon',
           category: 'STEM_TECH',
-          venue: 'Innovation Seminar Hall',
-          lat: 12.9724,
-          lng: 77.5949,
+          venue: 'Sri Sai PU College Seminar Hall, Chandapura',
+          lat: 12.8018,
+          lng: 77.7052,
           date: today,
           time: '10:00',
-          points: 60,
-          achievement: '1st Runner Up',
+          points: 55,
+          achievement: 'Best Girls Safety Prototype',
           status: 'COMPLETED'
         },
         {
           studentId: pickId(4),
-          title: 'NCC Parade & First-Aid Camp',
+          title: 'Green Campus Eco Drive & NSS First-Aid Camp',
           category: 'NCC_NSS',
-          venue: 'Main Parade Ground',
-          lat: 12.9712,
-          lng: 77.5958,
+          venue: 'Attibele Main Campus Ground, Anekal Taluk',
+          lat: 12.7795,
+          lng: 77.7712,
           date: today,
-          time: '08:00',
-          points: 35,
-          achievement: 'Discipline Cadet',
+          time: '08:30',
+          points: 40,
+          achievement: 'NSS Lead Volunteer',
           status: 'UPCOMING'
         },
         {
-          studentId: pickId(0),
-          title: 'Kho-Kho, Badminton & Chess School Games',
+          studentId: pickId(5),
+          title: 'District Under-16 Chess & Maths Olympiad',
+          category: 'ARTS_DEBATE',
+          venue: 'National Public School, Electronic City',
+          lat: 12.8452,
+          lng: 77.6765,
+          date: today,
+          time: '14:00',
+          points: 50,
+          achievement: 'District Gold Medalist',
+          status: 'COMPLETED'
+        },
+        {
+          studentId: pickId(6),
+          title: '400m Athletics Track & Badminton Meet',
           category: 'SPORTS',
-          venue: 'School Indoor & Outdoor Games Arena',
-          lat: 12.9714,
-          lng: 77.5944,
+          venue: 'Anekal Taluk Stadium, Anekal Town',
+          lat: 12.7105,
+          lng: 77.6956,
           date: today,
           time: '16:30',
           points: 45,
-          achievement: 'Gold Medal Winner',
+          achievement: 'Gold Medal Sprinter',
+          status: 'COMPLETED'
+        },
+        {
+          studentId: pickId(7),
+          title: 'Bharatanatyam & Classical Choir Showcase',
+          category: 'CULTURAL',
+          venue: 'DPS Bengaluru East Amphitheatre, Sarjapur',
+          lat: 12.8576,
+          lng: 77.7862,
+          date: today,
+          time: '15:00',
+          points: 55,
+          achievement: 'Best Classical Soloist',
+          status: 'ONGOING'
+        },
+        {
+          studentId: pickId(8),
+          title: 'Women in Cybersecurity & Field Visit',
+          category: 'FIELD_TRIP',
+          venue: 'Visvesvaraya Industrial & Tech Museum, Bengaluru',
+          lat: 12.9752,
+          lng: 77.5963,
+          date: today,
+          time: '11:00',
+          points: 50,
+          achievement: 'Student Research Lead',
+          status: 'UPCOMING'
+        },
+        {
+          studentId: pickId(9),
+          title: 'Bengaluru Rural NCC Parade & Yoga Camp',
+          category: 'NCC_NSS',
+          venue: 'Morarji Desai School Ground, Devanahalli',
+          lat: 13.2472,
+          lng: 77.7124,
+          date: today,
+          time: '07:30',
+          points: 45,
+          achievement: 'Best NCC Cadet',
           status: 'COMPLETED'
         }
       ];

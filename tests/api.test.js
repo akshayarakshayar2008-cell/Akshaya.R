@@ -50,7 +50,7 @@ async function runTests() {
       .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
       .all()
       .map((r) => r.name);
-    for (const required of ['Admin', 'Students', 'Parents', 'Locations', 'Alerts', 'SafeZones', 'Activities']) {
+    for (const required of ['Admin', 'Students', 'Parents', 'Locations', 'Alerts', 'SafeZones', 'Activities', 'LoginLogs']) {
       assert(tables.includes(required), `Missing SQLite table: ${required}`);
     }
 
@@ -72,7 +72,10 @@ async function runTests() {
       '/images/girlsafe-logo.svg',
       '/images/hero-safety.jpg',
       '/images/emergency-sos.jpg',
-      '/images/emergency-guide.jpg'
+      '/images/emergency-guide.jpg',
+      '/images/students/shreya.png',
+      '/images/students/madhu_shree.jpg',
+      '/js/schoolsData.js'
     ]) {
       const imgRes = await api(imgPath, { noCookie: true });
       assert.equal(imgRes.status, 200, `Missing static asset: ${imgPath}`);
@@ -96,6 +99,29 @@ async function runTests() {
 
     const meRes = await api('/api/auth/me');
     assert.equal(meRes.status, 200);
+    assert(meRes.json.lastLoginAt, 'Expected lastLoginAt in /api/auth/me');
+    assert(Array.isArray(meRes.json.recentLogins) && meRes.json.recentLogins.length >= 1, 'Expected LoginLogs history');
+
+    const logsRes = await api('/api/auth/login-logs');
+    assert.equal(logsRes.status, 200);
+    assert(logsRes.json.logs.length >= 2, 'Expected both failed and success login audit entries');
+
+    const listStu = await api('/api/students');
+    assert.equal(listStu.status, 200);
+    const names = listStu.json.students.map((s) => s.student_name);
+    for (const expectedName of ['Shreya', 'Madhu Shree', 'Pooja', 'Nisarga', 'Hemalatha', 'Samiksha', 'Nayana', 'Thrisha']) {
+      assert(names.includes(expectedName), `Missing seeded student: ${expectedName}`);
+    }
+    const shreya = listStu.json.students.find((s) => s.student_name === 'Shreya');
+    const madhu = listStu.json.students.find((s) => s.student_name === 'Madhu Shree');
+    assert.equal(shreya.phone_number, '8951746902');
+    assert.equal(shreya.father_name, 'Nagaraj');
+    assert.equal(shreya.mother_name, 'Lakshmi');
+    assert.equal(madhu.phone_number, '7676683887');
+    assert.equal(madhu.father_name, 'Ramachandra.C');
+    assert.equal(madhu.mother_name, 'Yashodha');
+    assert(shreya.photo_data.startsWith('data:image/png;base64,'));
+    assert(madhu.photo_data.startsWith('data:image/jpeg;base64,'));
 
     console.log('4. Checking Dashboard metrics...');
     const dashRes = await api('/api/dashboard/summary');
@@ -228,7 +254,7 @@ async function runTests() {
 
     const listAct = await api('/api/activities');
     assert.equal(listAct.status, 200);
-    assert(listAct.json.activities.length >= 5);
+    assert(listAct.json.activities.length >= 10);
 
     const addAct = await api('/api/activities', {
       method: 'POST',

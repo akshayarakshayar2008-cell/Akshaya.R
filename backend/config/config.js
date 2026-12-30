@@ -37,9 +37,9 @@ module.exports = {
   hardwareApiKey: process.env.HARDWARE_API_KEY || 'girlsafe-esp32-demo-key-2026',
   simulationIntervalMs: 3000,
   defaultSafeZone: {
-    zoneName: 'Bengaluru Schools & Colleges Safe Zone',
-    latitude: 12.9716,
-    longitude: 77.5946,
-    radiusMeters: 8000
+    zoneName: 'Anekal, Bengaluru Urban & Rural Safe Zone',
+    latitude: 12.8800,
+    longitude: 77.6400,
+    radiusMeters: 48000
   }
 };

@@ -11,12 +11,14 @@ class SimulationService {
     this.forcedOutsideIds = new Set();
   }
 
-  getOrInitState(studentId, index, safeZone) {
+  getOrInitState(studentId, index, baseLat, baseLng) {
     let state = this.studentStates.get(studentId);
     if (!state) {
       state = {
         angle: (index * 1.15) % (Math.PI * 2),
-        radiusRatio: 0.28 + (index % 4) * 0.14
+        anchorLat: baseLat,
+        anchorLng: baseLng,
+        roamMeters: 85 + (index % 4) * 35
       };
       this.studentStates.set(studentId, state);
     }
@@ -108,22 +110,34 @@ class SimulationService {
     const updates = [];
     const alerts = [];
 
+    const latestLocStmt = db.prepare(
+      'SELECT latitude, longitude, location_details FROM Locations WHERE student_id = ? ORDER BY id DESC LIMIT 1'
+    );
+
     students.forEach((student, idx) => {
-      const state = this.getOrInitState(student.id, idx, safeZone);
+      const prevLoc = latestLocStmt.get(student.id);
+      const fallbackLat = safeZone.latitude;
+      const fallbackLng = safeZone.longitude;
+      const baseLat = prevLoc && Number.isFinite(prevLoc.latitude) ? prevLoc.latitude : fallbackLat;
+      const baseLng = prevLoc && Number.isFinite(prevLoc.longitude) ? prevLoc.longitude : fallbackLng;
+      const state = this.getOrInitState(student.id, idx, baseLat, baseLng);
       state.angle = (state.angle + 0.35 + (idx % 3) * 0.08) % (Math.PI * 2);
 
       const isForcedOutside = this.forcedOutsideIds.has(student.id);
       const radiusMeters = safeZone.radius_meters || 500;
-      const targetDistance = isForcedOutside
-        ? Math.round(radiusMeters * 1.38)
-        : Math.round(radiusMeters * state.radiusRatio);
-
-      const coords = this.offsetCoordinates(
-        safeZone.latitude,
-        safeZone.longitude,
-        targetDistance,
-        state.angle
-      );
+      const coords = isForcedOutside
+        ? this.offsetCoordinates(
+            safeZone.latitude,
+            safeZone.longitude,
+            Math.round(radiusMeters * 1.38),
+            state.angle
+          )
+        : this.offsetCoordinates(
+            state.anchorLat,
+            state.anchorLng,
+            state.roamMeters,
+            state.angle
+          );
 
       const speed = Number((1.1 + (idx % 4) * 0.45).toFixed(1));
       const res = recordLocationAndEvaluate(db, {
@@ -131,7 +145,8 @@ class SimulationService {
         latitude: coords.latitude,
         longitude: coords.longitude,
         speed,
-        source: 'SIMULATION'
+        source: 'SIMULATION',
+        locationDetails: !isForcedOutside && prevLoc && prevLoc.location_details ? prevLoc.location_details : ''
       });
 
       updates.push({

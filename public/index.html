@@ -97,9 +97,11 @@
             ಕನ್ನಡ
           </button>
 
-          <div class="admin-chip">
+          <div class="admin-chip" title="Current Admin & Live IST Time">
             <span>&#128100;</span>
             <span id="adminNameDisplay">Admin</span>
+            <span style="opacity:0.45;">|</span>
+            <span id="liveIstClock" style="font-size:0.78rem;color:var(--purple-700);">--:--:--</span>
           </div>
         </div>
       </header>
@@ -213,6 +215,41 @@
             </div>
             <div id="dashboardActivitiesFeed" class="activities-grid"></div>
           </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="loginHistoryTitle">Real-Time Admin Login Activity</h2>
+                <span id="lastLoginBadge" class="badge badge-purple">--</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="colLoginUser">Username</th>
+                      <th data-i18n="colLoginTime">Login Time (IST)</th>
+                      <th data-i18n="colLoginIp">IP Address</th>
+                      <th data-i18n="colStatus">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="loginLogsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h2 data-i18n="schoolsDirectoryTitle">Anekal, Bengaluru Urban &amp; Rural Schools</h2>
+                <select id="schoolRegionFilter" class="form-control" style="max-width: 190px;">
+                  <option value="">All Regions</option>
+                  <option value="Anekal Taluk">Anekal Taluk</option>
+                  <option value="Bengaluru Urban">Bengaluru Urban</option>
+                  <option value="Bengaluru Rural">Bengaluru Rural</option>
+                </select>
+              </div>
+              <div id="schoolsDirectoryList" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+          </div>
         </section>
 
         <!-- ==================== VIEW: STUDENTS ==================== -->
@@ -310,7 +347,8 @@
             </p>
             <div class="toolbar-row" style="margin-bottom:12px;">
               <select id="trackerSchoolJumpSelect" class="form-control karnataka-preset-select" style="max-width:380px;"></select>
-              <a id="trackerOpenGoogleMapsLink" href="https://www.google.com/maps?q=12.9716,77.5946" target="_blank" rel="noopener" class="btn btn-blue btn-sm">&#127757; <span data-i18n="openGoogleMapsBtn">Google Maps</span> &#8599;</a>
+              <button type="button" id="useDeviceLiveGpsBtn" class="btn btn-pink btn-sm">&#128225; <span data-i18n="useLiveDeviceGpsBtn">Share My Live GPS</span></button>
+              <a id="trackerOpenGoogleMapsLink" href="https://www.google.com/maps?q=12.8095,77.6845" target="_blank" rel="noopener" class="btn btn-blue btn-sm">&#127757; <span data-i18n="openGoogleMapsBtn">Google Maps</span> &#8599;</a>
             </div>
 
             <div id="gpsTrackerTelemetryCard" class="tracker-telemetry-card"></div>
@@ -1140,6 +1178,7 @@
 
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/js/i18n.js"></script>
+  <script src="/js/schoolsData.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
 </body>

@@ -142,8 +142,9 @@ if (require.main === module) {
     console.log('======================================================');
     console.log('  GIRLSAFE - School & College Safety Monitoring System');
     console.log(`  Server running at: http://localhost:${config.port}`);
-    console.log('  Mode: Software Simulation Ready (No Hardware Needed)');
+    console.log('  Mode: Real-Time GPS Live Simulation Active');
     console.log('======================================================');
+    simulationService.start(db);
   });
 
   server.on('error', (err) => {
