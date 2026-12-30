@@ -240,12 +240,15 @@
             <div class="card">
               <div class="card-title-row">
                 <h2 data-i18n="schoolsDirectoryTitle">Anekal, Bengaluru Urban &amp; Rural Schools</h2>
-                <select id="schoolRegionFilter" class="form-control" style="max-width: 190px;">
-                  <option value="">All Regions</option>
-                  <option value="Anekal Taluk">Anekal Taluk</option>
-                  <option value="Bengaluru Urban">Bengaluru Urban</option>
-                  <option value="Bengaluru Rural">Bengaluru Rural</option>
-                </select>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="schoolSearchInput" class="form-control" style="max-width:190px;" placeholder="Search Yarandahalli, RK Township..." />
+                  <select id="schoolRegionFilter" class="form-control" style="max-width: 170px;">
+                    <option value="">All Regions</option>
+                    <option value="Anekal Taluk">Anekal Taluk</option>
+                    <option value="Bengaluru Urban">Bengaluru Urban</option>
+                    <option value="Bengaluru Rural">Bengaluru Rural</option>
+                  </select>
+                </div>
               </div>
               <div id="schoolsDirectoryList" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
             </div>

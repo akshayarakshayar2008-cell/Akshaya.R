@@ -1368,9 +1368,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const listEl = document.getElementById('schoolsDirectoryList');
     if (!listEl) return;
     const region = document.getElementById('schoolRegionFilter')?.value || '';
-    const filtered = region
-      ? KARNATAKA_LOCATIONS.filter((s) => s.region === region)
-      : KARNATAKA_LOCATIONS;
+    const q = (document.getElementById('schoolSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = KARNATAKA_LOCATIONS.filter((s) => {
+      if (region && s.region !== region) return false;
+      if (q && !s.name.toLowerCase().includes(q) && !s.locationOnly.toLowerCase().includes(q)) return false;
+      return true;
+    });
 
     listEl.innerHTML = filtered
       .map(
@@ -1696,6 +1699,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('schoolRegionFilter')?.addEventListener('change', () => {
+    renderSchoolsDirectory();
+  });
+
+  document.getElementById('schoolSearchInput')?.addEventListener('input', () => {
     renderSchoolsDirectory();
   });
 

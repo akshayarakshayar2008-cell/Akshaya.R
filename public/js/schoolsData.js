@@ -3,8 +3,29 @@
     // ==================== ANEKAL TALUK ====================
     {
       region: 'Anekal Taluk',
+      name: 'RK Township Public School, Yarandahalli',
+      location: 'RK Township, Yarandahalli, Bommasandra, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8118,
+      lng: 77.6859
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'RK Township Vidya Mandir High School, Yarandahalli',
+      location: 'RK Township Phase 2, Yarandahalli Main Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8122,
+      lng: 77.6872
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'RK International School, RK Township / Yarandahalli',
+      location: 'RK Township, Yarandahalli Main Road, Bommasandra, Anekal Taluk',
+      lat: 12.8126,
+      lng: 77.6881
+    },
+    {
+      region: 'Anekal Taluk',
       name: 'New Cambridge Public High School, Yarandahalli',
-      location: 'Yarandahalli, Near Bommasandra Link Rd, Anekal Taluk, Bengaluru Urban',
+      location: 'Yarandahalli, Near RK Township & Bommasandra Link Rd, Anekal Taluk',
       lat: 12.8112,
       lng: 77.6868
     },
@@ -32,16 +53,93 @@
     {
       region: 'Anekal Taluk',
       name: 'Government Higher Primary School, Yarandahalli',
-      location: 'Yarandahalli Village Center, Anekal Taluk, Bengaluru Urban',
+      location: 'Yarandahalli Village Center, Near Ganesha Temple, Anekal Taluk',
       lat: 12.8087,
       lng: 77.6832
     },
     {
       region: 'Anekal Taluk',
-      name: 'RK International School, Yarandahalli',
-      location: 'Yarandahalli Main Road, Bommasandra, Anekal Taluk',
-      lat: 12.8126,
-      lng: 77.6881
+      name: 'Yarandahalli Little Angels Convent & Primary School',
+      location: 'Yarandahalli - RK Township Rd, Bommasandra Post, Anekal Taluk',
+      lat: 12.8104,
+      lng: 77.6852
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Sri Saraswathi Vidya Niketan, Yarandahalli',
+      location: 'Yarandahalli Cross, Near RK Township, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8134,
+      lng: 77.6890
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'BTL Public School, Bommasandra / Yarandahalli',
+      location: 'Bommasandra Link Rd, Near Yarandahalli, Anekal Taluk',
+      lat: 12.8152,
+      lng: 77.6905
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Huskur (Anekal Taluk)',
+      location: 'Huskur Gate, Near Bommasandra & Electronic City, Anekal Taluk',
+      lat: 12.8394,
+      lng: 77.6992
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Haragadde',
+      location: 'Haragadde Village, Jigani Hobli, Anekal Taluk',
+      lat: 12.7718,
+      lng: 77.6305
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Mayasandra',
+      location: 'Mayasandra, Attibele Hobli, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7582,
+      lng: 77.7524
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Neraluru',
+      location: 'Neraluru Gate, Hosur Road, Attibele Hobli, Anekal Taluk',
+      lat: 12.7854,
+      lng: 77.7542
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Samanduru',
+      location: 'Samanduru, Kasaba Hobli, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7285,
+      lng: 77.6745
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Government High School, Indlawadi',
+      location: 'Indlawadi, Kasaba Hobli, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7082,
+      lng: 77.6485
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'St. Francis de Sales (SFS) School, Hebbagodi',
+      location: 'Hebbagodi, Electronic City Post, Anekal Taluk, Bengaluru Urban',
+      lat: 12.8321,
+      lng: 77.6778
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'BGS Public School, Anekal',
+      location: 'Anekal - Chandapura Main Rd, Anekal Taluk, Bengaluru Urban',
+      lat: 12.7226,
+      lng: 77.6974
+    },
+    {
+      region: 'Anekal Taluk',
+      name: 'Spurthy Global School, Marsur / Anekal',
+      location: 'Marsur Village, Anekal - Chandapura Rd, Anekal Taluk',
+      lat: 12.7485,
+      lng: 77.7015
     },
     {
       region: 'Anekal Taluk',
